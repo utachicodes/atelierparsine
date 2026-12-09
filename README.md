@@ -26,8 +26,8 @@ Application web fullstack pour la boulangerie **AtelierParsine** : vitrine chale
 - **Autorisation** : deux rôles — `CLIENT` (commande) et `ADMIN` (gère stocks, produits, commandes). Les routes API admin vérifient le rôle côté serveur, pas seulement côté front.
 - **Catalogue** : 7 produits, filtres par famille et par format, badge **« Rupture de stock · Out of stock »** dès que `stock = 0`.
 - **Animations produit** :
-  - *Tiramisu* : le pot à gauche, les couches une par une à droite. Survolez une couche : elle s'allume dans le pot. Bouton « Rejouer ».
-  - *Choux à la crème* : boîte de 6 choux cliquable, coupe transversale avec flèche vers le nom de la garniture (vanille / chocolat / cœur caramel beurre salé).
+  - *Tiramisu* : vue **éclatée** inspirée de la maquette `adjastuff.jpeg` — les couches sont d'abord assemblées, puis se séparent une par une ; chaque disque est relié par une ligne pointillée à son nom (français + anglais). Boutons « Éclater / Réassembler » et « Rejouer », survol qui met la couche en évidence.
+  - *Choux à la crème* : boîte de 6 choux cliquable, coupe transversale avec flèche vers le nom de la garniture (vanille / caramel beurre salé / chocolat).
 - **Panier par utilisateur** : ajout, quantités, retrait, total en FCFA.
 - **Commande transactionnelle** : le panier devient une commande ; le stock est décrémenté atomiquement ; prix et nom sont « photographiés » dans la commande.
 - **Espace admin** : compteurs, modification des stocks, bascule rupture/réappro, ajout de produit, changement de statut des commandes.
@@ -130,7 +130,7 @@ Ces identifiants sont aussi affichés sur la page de connexion, ce qui facilite 
 1. **Ouvrir `/`** → écran de bienvenue violet/blanc. Cliquer sur « Entrer dans l'atelier » → invitation à créer un compte / se connecter. *Point à expliquer : on ne demande pas l'inscription avant d'avoir accueilli l'utilisateur.*
 2. **Se connecter** avec le compte client.
 3. **Catalogue** → filtrer « Tiramisu » puis « Pot 380 ml ».
-4. **Ouvrir le Tiramisu Oreo 380 ml** → à gauche le pot, à droite les couches. Survoler « Boudoir », « Chantilly mascarpone », « Oreo entier au centre », puis « Rejouer ». *Expliquer le JSON `layers` du seed et l'état React `active`.*
+4. **Ouvrir le Tiramisu Oreo 380 ml** → les couches se séparent automatiquement : 3 boudoirs, filet de chocolat, brisures d'Oreo, chantilly, 3 boudoirs, chantilly, Oreo entier au centre. Cliquer « Réassembler » puis « Éclater », survoler une couche, puis « Rejouer ». *Expliquer le JSON `layers` du seed, l'état `exploded` et l'état `active`.*
 5. **Ouvrir le Choco Crunch 200 ml** → badge **Rupture de stock** (stock à 0 dans le seed). *Montrer le passage `admin` pour le réapprovisionner.*
 6. **Boîte de 6 choux** → cliquer sur les choux : les flèches révèlent les 3 garnitures, 2 de chaque.
 7. **Ajouter au panier** → `/panier` → modifier les quantités → « Passer commande ». *Expliquer la transaction Prisma et la décrémentation du stock.*
