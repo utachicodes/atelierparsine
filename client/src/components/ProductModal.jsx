@@ -138,7 +138,7 @@ function TiramisuStage({ layers }) {
   return (
     <div className="tiramisu-stage">
       <div className="stage-toolbar">
-        <button type="button" className="chip" onClick={() => { run.current += 1; go(exploded ? 0 : 1); }}>
+        <button type="button" className="chip chip-ghost" onClick={() => { run.current += 1; go(exploded ? 0 : 1); }}>
           {exploded ? 'Refermer' : 'Séparer les couches'}
         </button>
         <button type="button" className="chip chip-ghost" onClick={pour}>Remplir à nouveau</button>

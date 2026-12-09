@@ -60,7 +60,8 @@ export default function Navbar() {
 
         <div className="nav-actions">
           <NavLink to="/panier" className="nav-cart" aria-label={`Panier, ${cart.count} article(s)`}>
-            Panier
+            <svg className="nav-cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z M9 8V6.5a3 3 0 0 1 6 0V8" /></svg>
+            <span className="nav-cart-text">Panier</span>
             <motion.span
               key={cart.count}
               className="nav-cart-count"
@@ -77,7 +78,7 @@ export default function Navbar() {
               <span className="nav-user-text">Déconnexion</span>
             </button>
           ) : (
-            <Link to="/login" className="btn btn-dark btn-small">Connexion</Link>
+            <Link to="/login" className="btn btn-dark btn-small nav-login">Connexion</Link>
           )}
           <button
             type="button"

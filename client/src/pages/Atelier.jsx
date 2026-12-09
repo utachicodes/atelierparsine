@@ -176,29 +176,34 @@ export default function Atelier() {
           {steps.map((s, i) => (
             <li key={i} className={i < count ? 'is-done' : i === count && phase === 'build' ? 'is-current' : ''}>
               <span className="bar"><motion.span initial={false} animate={{ scaleX: i < count ? 1 : 0 }} transition={{ duration: 0.8, ease: ease.out }} /></span>
-              <small>{String(i + 1).padStart(2, '0')} {SHORT[kinds[i]]}</small>
+              <small title={SHORT[kinds[i]]}>{String(i + 1).padStart(2, '0')}</small>
             </li>
           ))}
         </ol>
 
         <div className="atelier-right">
-          <span className="atelier-counter fx">{String(count).padStart(2, '0')}/{String(n || 0).padStart(2, '0')}</span>
+          <span className="atelier-counter fx">{phase === 'build' && count < n ? `Couche ${count + 1} sur ${n}` : 'Pot complet'}</span>
           <motion.span className="atelier-price">{priceText}</motion.span>
-          <button type="button" className="round-btn" onClick={togglePlay} aria-label={autoplay ? 'Pause' : 'Lecture automatique'} data-cursor={autoplay ? 'Pause' : 'Auto'}>
+          <button type="button" className="text-btn" onClick={togglePlay} aria-label={autoplay ? 'Mettre en pause' : 'Tout verser automatiquement'} title={autoplay ? 'Mettre en pause' : 'Tout verser automatiquement'}>
             {autoplay ? (
               <svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" /></svg>
             ) : (
               <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></svg>
             )}
+            <span className="text-btn-label">{autoplay ? 'Pause' : 'Tout verser'}</span>
           </button>
-          <button type="button" className="round-btn" onClick={() => { setAutoplay(false); reset(); }} aria-label="Recommencer" data-cursor="Vider">
+          <button type="button" className="text-btn" onClick={() => { setAutoplay(false); reset(); }} disabled={count === 0 && phase === 'build'} aria-label="Vider le pot et recommencer" title="Vider le pot et recommencer">
             <svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4" /></svg>
+            <span className="text-btn-label">Recommencer</span>
           </button>
+          <Link to="/catalogue" className="atelier-back" aria-label="Quitter l’atelier, retour à la carte">Quitter</Link>
         </div>
       </header>
 
       {/* ------------------------------------------------------ Recette */}
       <div className="atelier-picker fx">
+        <div className="picker-group" role="group" aria-labelledby="pick-flavor">
+        <span className="picker-label" id="pick-flavor">Parfum</span>
         <div className="seg">
           {FLAVORS.map((f) => (
             <button key={f.key} type="button" className={flavor === f.key ? 'is-active' : ''} onClick={() => setFlavor(f.key)} disabled={busy}>
@@ -207,6 +212,9 @@ export default function Atelier() {
             </button>
           ))}
         </div>
+        </div>
+        <div className="picker-group" role="group" aria-labelledby="pick-format">
+        <span className="picker-label" id="pick-format">Format</span>
         <div className="seg">
           {FORMATS.map((f) => (
             <button key={f.key} type="button" className={format === f.key ? 'is-active' : ''} onClick={() => setFormat(f.key)} disabled={busy}>
@@ -215,6 +223,12 @@ export default function Atelier() {
             </button>
           ))}
         </div>
+        </div>
+        {phase === 'build' && count === 0 && (
+          <p className="atelier-hint">
+            Versez les couches <strong>dans l’ordre de la recette</strong> : cliquez sur le bouton à côté du pot, ou sur le pot lui-même.
+          </p>
+        )}
       </div>
 
       {/* -------------------------------------------------------- Scène */}
