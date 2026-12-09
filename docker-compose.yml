@@ -1,22 +1,21 @@
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: atelierparisine-mysql
+  postgres:
+    image: postgres:16
+    container_name: atelierparisine-postgres
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: atelierparisine
-      MYSQL_DATABASE: atelierparisine
-      MYSQL_USER: atelier
-      MYSQL_PASSWORD: atelierparisine
+      POSTGRES_DB: atelierparisine
+      POSTGRES_USER: atelier
+      POSTGRES_PASSWORD: atelierparisine
     ports:
-      - "3306:3306"
+      - "5432:5432"
     volumes:
-      - mysql-data:/var/lib/mysql
+      - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-patelierparisine"]
+      test: ["CMD-SHELL", "pg_isready -U atelier -d atelierparisine"]
       interval: 5s
       timeout: 5s
       retries: 20
 
 volumes:
-  mysql-data:
+  postgres-data:

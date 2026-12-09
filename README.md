@@ -1,8 +1,11 @@
 # AtelierParsine — boutique de choux & tiramisus
 
-Application web fullstack pour la boulangerie **AtelierParsine** : vitrine chaleureuse, catalogue produit, animations des couches, comptes clients, panier par utilisateur, commandes, espace administrateur, et un parcours « mot de passe oublié » pour la démonstration.
+Application web fullstack pour la boulangerie **AtelierParsine** : vitrine chaleureuse, catalogue, animation « éclatée » des couches, comptes clients, panier par utilisateur, commandes, espace administrateur, et parcours « mot de passe oublié » pour la démonstration.
 
-> **Langue :** interface en français · **Prix :** FCFA · **Charte :** violet clair & blanc.
+**🌐 Application en ligne : https://atelierparisine.utachi.website**  
+**📦 Dépôt GitHub : https://github.com/utachicodes/atelierparisine**
+
+> **Langue :** interface en français (détails des couches aussi en anglais) · **Prix :** FCFA · **Charte :** violet clair & blanc.
 
 ---
 
@@ -11,37 +14,42 @@ Application web fullstack pour la boulangerie **AtelierParsine** : vitrine chale
 | Couche | Technologie | Rôle |
 |---|---|---|
 | Front | React 18 + Vite + React Router | Interface, animations CSS, routes protégées |
-| Back | Node.js + Express (ES modules) | API REST, authentification, autorisation |
-| ORM | **Prisma** | Schéma MySQL, requêtes typées, migrations |
-| Base | **MySQL 8** | Utilisateurs, produits, paniers, commandes |
-| Sécurité | bcryptjs + JWT + Zod + Helmet + rate-limit | Mots de passe hachés, jetons signés, validation, en-têtes HTTP |
-| Déploiement | Vercel (front) + Render (back) + MySQL externe | Production |
+| API | Node.js + Express en fonction Vercel | Routes REST, auth, autorisation |
+| ORM | **Prisma** | Schéma, requêtes typées, migrations |
+| Base | **PostgreSQL sur Neon** | Utilisateurs, produits, paniers, commandes |
+| Sécurité | bcryptjs + JWT + Zod + Helmet + rate-limit | Mots de passe hachés, jetons signés, validation |
+| Hébergement | **Vercel** (front + API) · **Neon** (base) | Production |
+
+> Le projet a démarré avec MySQL comme demandé au départ, puis a été porté à **PostgreSQL** pour être hébergé sur Neon et déployé entièrement sur Vercel, comme demandé ensuite. Les requêtes applicatives sont identiques : seul le `provider` Prisma et le SQL généré changent.
 
 ---
 
 ## 2. Fonctionnalités
 
-- **Accueil chaleureux** : premier écran de bienvenue, puis seulement après l'invitation à créer un compte / se connecter.
+- **Accueil chaleureux** : premier écran de bienvenue, puis invitation à créer un compte / se connecter.
 - **Inscription & connexion** : mot de passe haché avec bcrypt, JWT signé conservé dans `localStorage`.
-- **Autorisation** : deux rôles — `CLIENT` (commande) et `ADMIN` (gère stocks, produits, commandes). Les routes API admin vérifient le rôle côté serveur, pas seulement côté front.
-- **Catalogue** : 7 produits, filtres par famille et par format, badge **« Rupture de stock · Out of stock »** dès que `stock = 0`.
-- **Animations produit** :
-  - *Tiramisu* : vue **éclatée** inspirée de la maquette `adjastuff.jpeg` — les couches sont d'abord assemblées, puis se séparent une par une ; chaque disque est relié par une ligne pointillée à son nom (français + anglais). Boutons « Éclater / Réassembler » et « Rejouer », survol qui met la couche en évidence.
-  - *Choux à la crème* : boîte de 6 choux cliquable, coupe transversale avec flèche vers le nom de la garniture (vanille / caramel beurre salé / chocolat).
-- **Panier par utilisateur** : ajout, quantités, retrait, total en FCFA.
-- **Commande transactionnelle** : le panier devient une commande ; le stock est décrémenté atomiquement ; prix et nom sont « photographiés » dans la commande.
-- **Espace admin** : compteurs, modification des stocks, bascule rupture/réappro, ajout de produit, changement de statut des commandes.
-- **Bonus « mot de passe oublié »** : lien de réinitialisation valable 15 min, affiché dans l'UI et dans la console du back (mode démo, pas d'e-mail à configurer).
+- **Autorisation** : rôles `CLIENT` et `ADMIN`, contrôlés côté serveur (`requireAdmin`) **et** côté front (`ProtectedRoute`).
+- **Catalogue** : 7 produits, filtres famille/format, badge **« Rupture de stock · Out of stock »** dès que `stock = 0`.
+- **Animation des tiramisus** : vue éclatée inspirée de la maquette fournie — les couches sont d'abord assemblées puis se séparent ; chaque disque est relié à son étiquette (français + anglais) par une ligne pointillée. Boutons « Éclater / Réassembler » et « Rejouer », survol qui met la couche en évidence.
+- **Animation des choux** : boîte de 6 cliquable, coupe transversale et flèche vers la garniture (vanille / caramel beurre salé / chocolat), 2 de chaque.
+- **Panier par utilisateur** : ajout, quantités, retrait, total FCFA.
+- **Commande transactionnelle** : stock décrémenté atomiquement, prix et nom figés dans la commande.
+- **Espace admin** : compteurs, stocks, rupture/réappro, ajout de produit, statuts de commandes.
+- **Bonus** : lien de reset valable 15 min, affiché dans l'UI et la console (mode démo).
 
-### La carte (données exactes du brief)
+### La carte (spécifications exactes)
 
-| Produit | Format | Prix |
-|---|---|---|
-| Tiramisu Oreo / Spéculoos / Choco Crunch | 380 ml | 2 000 FCFA |
-| Tiramisu Oreo / Spéculoos / Choco Crunch | 200 ml | 1 200 FCFA |
-| Boîte de 6 choux à la crème (2 vanille, 2 chocolat, 2 caramel beurre salé) | Boîte | 2 000 FCFA |
+**380 ml — 2 000 FCFA**
+- **Oreo** : 3 boudoirs (1re couche) · filet de chocolat · brisures d'Oreo · chantilly mascarpone · 3 boudoirs (2e couche) · chantilly mascarpone · brisures d'Oreo sur les bords & Oreo entier au centre.
+- **Spéculoos** : même montage avec filet de crème Lotus Biscoff et spéculoos (brisures + biscuit entier au centre).
+- **Choco Crunch** : 3 boudoirs · feuilletine + chocolat au lait · chantilly mascarpone · 3 boudoirs · chantilly mascarpone · filet de chocolat.
 
-Les couches de chaque tiramisu et les garnitures des choux sont décrites dans `server/prisma/seed.js` (champ `layers`) et lues telles quelles par les animations React.
+**200 ml — 1 200 FCFA**
+- **Oreo** : boudoir (base) · chocolat · brisures d'Oreo · chantilly mascarpone · chocolat & Oreo sur les bords.
+- **Spéculoos** : boudoir · crème Biscoff · brisures de spéculoos · chantilly · Biscoff & spéculoos sur les bords.
+- **Choco Crunch** : boudoir · feuilletine + lait · couche croustillante · chantilly · chocolat & crunch sur les bords.
+
+**Boîte de 6 choux — 2 000 FCFA** : 2 vanille (crème diplomate seule), 2 caramel beurre salé (crème diplomate + cœur au caramel), 2 chocolat (crème diplomate chocolat).
 
 ---
 
@@ -49,94 +57,59 @@ Les couches de chaque tiramisu et les garnitures des choux sont décrites dans `
 
 ```
 AdjaProject/
-├── client/                     # React + Vite
+├── client/                     # React + Vite (projet Vercel "atelierparisine")
 │   ├── src/
-│   │   ├── api.js              # Axios + intercepteur JWT
-│   │   ├── App.jsx             # Routes
-│   │   ├── styles.css          # Charte violet/blanc + animations
+│   │   ├── api.js, App.jsx, styles.css
 │   │   ├── context/            # AuthContext, CartContext
-│   │   ├── components/         # Navbar, ProductCard, ProductArt, animations, garde de route
-│   │   └── pages/              # Welcome, Login, Register, Forgot/Reset, Catalogue, Cart, Orders, Admin
+│   │   ├── components/         # Navbar, ProductCard, ProductArt,
+│   │   │                       # ExplodedTiramisu, TiramisuAnimation,
+│   │   │                       # ChouxAnimation, ProtectedRoute
+│   │   └── pages/              # Welcome, Login, Register, Forgot/Reset,
+│   │                           # Catalogue, Cart, Orders, Admin
 │   ├── vercel.json
 │   └── .env.example
-├── server/                     # Express + Prisma
+├── server/                     # Express (projet Vercel "atelierparisine-api")
+│   ├── api/index.js            # Fonction serverless = app Express
+│   ├── vercel.json
 │   ├── prisma/
-│   │   ├── schema.prisma       # Modèles MySQL
+│   │   ├── schema.prisma       # Modèles PostgreSQL
 │   │   ├── seed.js             # Produits + comptes démo
-│   │   └── migrations/         # SQL de création des tables
-│   ├── src/
-│   │   ├── app.js              # Middlewares + montage des routes
-│   │   ├── index.js            # listen()
-│   │   ├── prisma.js           # Client Prisma unique
-│   │   ├── middleware/         # auth, requireAdmin, validate, errors
-│   │   ├── routes/             # auth, products, cart, orders, admin
-│   │   └── utils/crypto.js     # bcrypt, JWT, jeton de reset
+│   │   └── migrations/         # SQL PostgreSQL
+│   ├── src/                    # app, index, prisma, middleware, routes, utils
 │   └── .env.example
-├── docker-compose.yml          # MySQL 8 local
-├── render.yaml                 # Blueprint de déploiement de l'API
-└── CODE_WALKTHROUGH.md         # Explication fichier par fichier pour la soutenance
+├── docker-compose.yml          # PostgreSQL local (optionnel)
+├── README.md
+└── CODE_WALKTHROUGH.md
 ```
 
 ---
 
-## 4. Démarrage en local
+## 4. Données de production
 
-### 4.1 Pré-requis
-Node.js ≥ 20, npm, et **Docker** (ou un MySQL 8 déjà installé).
-
-### 4.2 Base de données
-
-```bash
-# À la racine du projet
-docker compose up -d mysql
-```
-
-Le conteneur crée la base `atelierparisine`, l'utilisateur `atelier` et le mot de passe `atelierparisine` sur le port 3306.
-
-### 4.3 Backend
-
-```bash
-cd server
-cp .env.example .env
-npm install
-npm run prisma:generate
-npm run prisma:deploy     # applique prisma/migrations
-npm run seed              #products + 2 comptes de démo
-npm run dev               # http://localhost:5000
-```
-
-### 4.4 Frontend (dans un autre terminal)
-
-```bash
-cd client
-cp .env.example .env
-npm install
-npm run dev               # http://localhost:5173
-```
-
-### 4.5 Comptes de démonstration
+- **Base Neon** : projet `atelierparisine`, base `neondb`, région `aws-us-west-2`.
+- **API** : https://atelierparisine-api.vercel.app
+- **Front** : https://atelierparisine.utachi.website
+- **Comptes de démonstration** (affichés sur la page de connexion) :
 
 | Rôle | Email | Mot de passe |
 |---|---|---|
 | Cliente | `client@atelierparisine.fr` | `Client123!` |
 | Admin | `admin@atelierparisine.fr` | `Admin123!` |
 
-Ces identifiants sont aussi affichés sur la page de connexion, ce qui facilite la démo.
-
 ---
 
-## 5. Parcours de démonstration (15 minutes)
+## 5. Démonstration (15 minutes)
 
-1. **Ouvrir `/`** → écran de bienvenue violet/blanc. Cliquer sur « Entrer dans l'atelier » → invitation à créer un compte / se connecter. *Point à expliquer : on ne demande pas l'inscription avant d'avoir accueilli l'utilisateur.*
-2. **Se connecter** avec le compte client.
-3. **Catalogue** → filtrer « Tiramisu » puis « Pot 380 ml ».
-4. **Ouvrir le Tiramisu Oreo 380 ml** → les couches se séparent automatiquement : 3 boudoirs, filet de chocolat, brisures d'Oreo, chantilly, 3 boudoirs, chantilly, Oreo entier au centre. Cliquer « Réassembler » puis « Éclater », survoler une couche, puis « Rejouer ». *Expliquer le JSON `layers` du seed, l'état `exploded` et l'état `active`.*
-5. **Ouvrir le Choco Crunch 200 ml** → badge **Rupture de stock** (stock à 0 dans le seed). *Montrer le passage `admin` pour le réapprovisionner.*
-6. **Boîte de 6 choux** → cliquer sur les choux : les flèches révèlent les 3 garnitures, 2 de chaque.
-7. **Ajouter au panier** → `/panier` → modifier les quantités → « Passer commande ». *Expliquer la transaction Prisma et la décrémentation du stock.*
-8. **Mes commandes** → la commande apparaît avec son statut.
-9. **Se déconnecter, se reconnecter en admin** → `/admin` → changer le stock, repasser un produit en rupture, changer le statut d'une commande.
-10. **Bonus** : `/forgot-password` → saisir `client@atelierparisine.fr` → le lien s'affiche → l'ouvrir → nouveau mot de passe → reconnexion. *Expliquer le hash SHA-256 du jeton et l'expiration à 15 min.*
+1. **https://atelierparisine.utachi.website** → accueil chaleureux → « Entrer dans l'atelier » → créer un compte / se connecter.
+2. Connexion avec le compte client.
+3. Catalogue → filtrer « Tiramisu » puis « Pot 380 ml ».
+4. Ouvrir le Tiramisu Oreo 380 ml → les couches se séparent : 3 boudoirs, chocolat, Oreo, chantilly, 3 boudoirs, chantilly, Oreo entier. Cliquer « Réassembler », « Éclater », survoler une couche, « Rejouer ».
+5. Ouvrir le Choco Crunch 200 ml → badge **Rupture de stock** (stock 0). Le réapprovisionner depuis l'admin pour montrer la bascule.
+6. Boîte de choux → cliquer sur les 6 choux pour voir les 3 garnitures.
+7. Ajouter au panier → `/panier` → quantités → « Passer commande » → transaction Prisma + stock décrémenté.
+8. « Mes commandes » → statut de la commande.
+9. Se connecter en admin → `/admin` → stocks, rupture, statuts.
+10. **Bonus** : `/forgot-password` → `client@atelierparisine.fr` → lien affiché → nouveau mot de passe → reconnexion.
 
 ---
 
@@ -144,93 +117,76 @@ Ces identifiants sont aussi affichés sur la page de connexion, ce qui facilite 
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
-| POST | `/api/auth/register` | public | Créer un compte + panier vide |
-| POST | `/api/auth/login` | public | Vérifier mot de passe, renvoyer le JWT |
-| GET | `/api/auth/me` | connecté | Vérifier le jeton au chargement du front |
-| POST | `/api/auth/forgot-password` | public | Générer un lien de reset (démo) |
-| POST | `/api/auth/reset-password` | public | Remplacer le mot de passe |
-| GET | `/api/products` | public | Catalogue, filtres `category`, `format`, `search` |
+| POST | `/api/auth/register` | public | Créer un compte + panier |
+| POST | `/api/auth/login` | public | JWT |
+| GET | `/api/auth/me` | connecté | Vérifier le jeton |
+| POST | `/api/auth/forgot-password` | public | Lien de reset (démo) |
+| POST | `/api/auth/reset-password` | public | Nouveau mot de passe |
+| GET | `/api/products` | public | Catalogue + filtres |
 | GET | `/api/products/:slug` | public | Un produit |
-| GET | `/api/cart` | connecté | Panier de l'utilisateur |
-| POST | `/api/cart/items` | connecté | Ajouter une quantité |
-| PUT | `/api/cart/items/:productId` | connecté | Fixer la quantité (0 = retirer) |
-| DELETE | `/api/cart/items/:productId` | connecté | Retirer du panier |
+| GET | `/api/cart` | connecté | Panier |
+| POST | `/api/cart/items` | connecté | Ajouter |
+| PUT | `/api/cart/items/:productId` | connecté | Quantité (0 = retirer) |
+| DELETE | `/api/cart/items/:productId` | connecté | Retirer |
 | POST | `/api/orders` | connecté | Checkout transactionnel |
 | GET | `/api/orders` | connecté | Ses commandes |
-| GET | `/api/admin/stats` | **admin** | Compteurs du tableau de bord |
+| GET | `/api/admin/stats` | **admin** | Compteurs |
 | GET | `/api/admin/orders` | **admin** | Toutes les commandes |
-| PATCH | `/api/admin/orders/:id/status` | **admin** | Changer le statut |
+| PATCH | `/api/admin/orders/:id/status` | **admin** | Statut |
 | POST | `/api/admin/products` | **admin** | Ajouter un produit |
-| PATCH | `/api/admin/products/:id` | **admin** | Modifier stock / prix / infos |
+| PATCH | `/api/admin/products/:id` | **admin** | Stock / prix / infos |
 
 ---
 
-## 7. Déploiement
+## 7. Déploiement (ce qui a été fait)
 
-### 7.1 Base de données MySQL
+1. **Neon** : création du projet PostgreSQL `atelierparisine`, puis `npx prisma migrate deploy` et `npm run seed`.
+2. **API Vercel** : projet `atelierparisine-api`, `rootDir: server`. `server/api/index.js` exporte l'app Express ; `server/vercel.json` réécrit toutes les routes vers cette fonction. Variables : `DATABASE_URL` (poolée), `DIRECT_URL`, `JWT_SECRET`, `CLIENT_URL`, `NODE_ENV`.
+3. **Front Vercel** : projet `atelierparisine`, `rootDir: client`, variable `VITE_API_URL=https://atelierparisine-api.vercel.app`. `client/vercel.json` réécrit les routes SPA vers `index.html`.
+4. **Domaine** : `atelierparisine.utachi.website` ajouté au projet front (certificat émis, DNS Vercel).
 
-Render ne fournit pas de MySQL managé. Utiliser un hébergeur MySQL externe (PlanetScale, Aiven, Railway, ou tout serveur MySQL accessible), puis récupérer une URL du type :
-
-```
-mysql://USER:PASSWORD@HOST:3306/DATABASE
-```
-
-### 7.2 Backend sur Render
-
-1. Créer un compte Render → **New → Blueprint** → sélectionner ce dépôt.
-2. `render.yaml` est détecté automatiquement : service `atelierparisine-api`, `rootDir: server`.
-3. Renseigner la variable `DATABASE_URL` (et vérifier `CLIENT_URL`). `JWT_SECRET` est généré automatiquement par Render.
-4. Au démarrage : `prisma migrate deploy` crée les tables, puis `npm start` lance l'API.
-5. Récupérer l'URL publique, par exemple `https://atelierparisine-api.onrender.com`.
-
-### 7.3 Frontend sur Vercel
-
-1. **Add New → Project** → importer le dépôt → **Root Directory : `client`**.
-2. Framework : Vite. Build Command `npm run build`, Output Directory `dist` (détectés automatiquement).
-3. Ajouter la variable d'environnement `VITE_API_URL` = URL du backend Render (sans `/api`).
-4. `client/vercel.json` réécrit toutes les routes vers `index.html` (nécessaire pour React Router).
-5. Déployer, puis mettre l'URL Vercel dans `CLIENT_URL` côté Render et redéployer l'API.
-
-> Si vous préférez tout mettre sur Render, le `render.yaml` contient un service `static` commenté pour le front.
-
-### 7.4 GitHub
-
-Le dossier peut être poussé tel quel (les dossiers `node_modules`, `dist` et les `.env` sont ignorés) :
+Commandes utilisables pour redéployer :
 
 ```bash
-git init
-git add .
-git commit -m "AtelierParsine - fullstack React/Node/Prisma/MySQL"
-gh repo create atelierparisine --public --source=. --remote=origin --push
+vercel deploy --cwd server --prod --yes --project atelierparisine-api
+vercel deploy --cwd client --prod --yes --project atelierparisine
 ```
 
-Si `gh` n'est pas installé : créer le dépôt sur github.com puis `git remote add origin <URL>` et `git push -u origin main`.
+---
+
+## 8. Local
+
+```bash
+docker compose up -d postgres        # optionnel : base locale
+cd server
+cp .env.example .env                 # URL Neon ou localhost
+npm install && npm run prisma:generate && npm run prisma:deploy && npm run seed
+npm run dev
+# autre terminal
+cd client && cp .env.example .env && npm install && npm run dev
+```
+
+`.env` contient `VITE_API_URL=http://localhost:5000` côté client pour le dev.
 
 ---
 
-## 8. Ajouter les photos plus tard
+## 9. Ajouter les photos plus tard
 
-Tant que `imageUrl` est `null`, l'application dessine le produit en CSS (`ProductArt.jsx`). Pour utiliser vos photos :
-
-1. Déposer les images dans `client/public/images/` (ex. `oreo-380.jpg`).
-2. Dans l'admin, ou dans `server/prisma/seed.js`, renseigner `imageUrl: "/images/oreo-380.jpg"`.
-3. Relancer `npm run seed` si vous avez modifié le seed.
-
-Le champ `layers` reste indépendant des photos : les animations continuent à fonctionner.
+Tant que `imageUrl` est `null`, l'application dessine le produit en CSS (`ProductArt.jsx`).
+Déposer les photos dans `client/public/images/`, puis renseigner `imageUrl` depuis l'admin ou le seed.
 
 ---
 
-## 9. Sécurité & limites à connaître pour la soutenance
+## 10. Sécurité & points à expliquer
 
-- **JWT dans `localStorage`** : simple et lisible pour une démo. En production stricte, on préférera un cookie `httpOnly` + `SameSite` + CSRF.
-- **Bonus reset** : le lien est renvoyé dans la réponse HTTP et affiché dans l'UI **uniquement pour la démonstration**. En production, il doit être envoyé par e-mail (Nodemailer/Resend) et jamais exposé. Le jeton brut n'est jamais stocké en base : seul son SHA-256 l'est.
-- **Validation Zod** sur toutes les entrées : empêche les champs imprévus et les types invalides.
-- **Transactions** : empêchent de décrémenter le stock si la commande échoue.
-- **Rate limit** sur `/api/auth` : ralentit les tentatives de force brute.
-- Pas de paiement en ligne : la commande est enregistrée avec un statut « En attente ».
+- **JWT dans `localStorage`** : simple et lisible pour une démo ; en production stricte, cookie `httpOnly` + CSRF.
+- **Bonus reset** : le lien est affiché volontairement pour la démonstration. En production réelle, il doit partir par e-mail. Le jeton brut n'est jamais stocké : seule son empreinte SHA-256 est en base.
+- **Validation Zod**, **rate limit** sur `/api/auth`, **bcrypt**, **Helmet**, **CORS** sur le domaine autorisé.
+- **Transactions Prisma** : stock et commande cohérents (tout ou rien).
+- Pas de paiement en ligne : la commande reste au statut « En attente ».
 
 ---
 
-## 10. Pour aller plus loin
+## 11. Pour aller plus loin
 
-Lisez [`CODE_WALKTHROUGH.md`](./CODE_WALKTHROUGH.md) : explication fichier par fichier, avec les réponses aux questions probables du professeur.
+[`CODE_WALKTHROUGH.md`](./CODE_WALKTHROUGH.md) : explication fichier par fichier et réponses aux questions probables du professeur.

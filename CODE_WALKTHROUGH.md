@@ -6,13 +6,13 @@ Ce document est fait pour **préparer la soutenance** : pour chaque fichier, il 
 
 ## 0. Le flux complet en une phrase
 
-> Le navigateur React envoie une requête HTTP à Express ; Express valide, vérifie le JWT, interroge MySQL **via Prisma**, puis renvoie du JSON que React affiche.
+> Le navigateur React envoie une requête HTTP à Express ; Express valide, vérifie le JWT, interroge PostgreSQL (Neon) **via Prisma**, puis renvoie du JSON que React affiche.
 
 ```
 React (Vite, port 5173)
    │  axios + "Authorization: Bearer <JWT>"
    ▼
-Express (port 5000) → middleware → route → Prisma → MySQL
+Express (fonction Vercel) → middleware → route → Prisma → PostgreSQL/Neon
    │  JSON
    ▼
 React (states → re-render → animations CSS)
@@ -26,7 +26,7 @@ React (states → re-render → animations CSS)
 Le **contrat de la base**. On y déclare 4 modèles et 4 enums.
 
 - `generator client` : Prisma génère un client JavaScript à partir de ce schéma.
-- `datasource db` : le pilote est MySQL, l'URL vient de `DATABASE_URL` (`.env`).
+- `datasource db` : le pilote est PostgreSQL, l'URL poolée vient de `DATABASE_URL` et l'URL directe (migrations) de `DIRECT_URL`.
 - `enum Role { CLIENT ADMIN }` : l'autorisation repose sur cette valeur, stockée en base **et** dans le JWT.
 - `enum Category / Format / OrderStatus` : évite les fautes de frappe (« TIRAMISU » ne peut pas devenir « TIRAMISSU »).
 - `model User` : `passwordHash` (jamais le mot de passe en clair) + les 2 champs du bonus reset (`resetTokenHash`, `resetTokenExpiresAt`).
@@ -41,7 +41,7 @@ Le **contrat de la base**. On y déclare 4 modèles et 4 enums.
 ```js
 export const prisma = new PrismaClient();
 ```
-Une seule instance partagée : Prisma gère un pool de connexions MySQL. Si on en créait une par requête, on épuiserait le pool.
+Une seule instance partagée : Prisma gère le pool de connexions PostgreSQL (URL poolée Neon). Si on en créait une par requête, on épuiserait le pool. En serverless, l'URL poolée est indispensable.
 
 ### `src/utils/crypto.js`
 Les 4 fonctions de sécurité à connaître :
@@ -126,6 +126,9 @@ Ordre des `app.use` — à expliquer dans cet ordre :
 
 ### `src/index.js`
 `dotenv/config` charge le `.env`, puis `app.listen(PORT)`. C'est le seul endroit qui ouvre un port.
+
+### `api/index.js` et `vercel.json` (déploiement)
+`api/index.js` exporte l'application Express : Vercel l'appelle comme une fonction serverless. `vercel.json` réécrit toutes les URLs vers `/api/index`, donc `/api/products` fonctionne exactement comme en local. En production, c'est cette fonction qui remplace `app.listen` : `src/index.js` sert uniquement au développement.
 
 ### `prisma/seed.js`
 - Table de 7 produits avec leurs `layers` exacts (Oreo, Spéculoos, Choco Crunch, choux).
@@ -232,7 +235,7 @@ Liste des lignes, boutons + / −, retrait, total. À 0, la ligne est supprimée
 | Pourquoi React ? | Interface découpée en composants réutilisables (ProductCard, animations) et state réactif. |
 | Pourquoi Express ? | API REST simple, middleware composables (auth, validation, erreurs). |
 | Pourquoi Prisma plutôt que SQL brut ? | Schéma lisible, requêtes typées, migrations, et protection contre l'injection SQL. |
-| Pourquoi MySQL ? | Requêtes relationnelles (panier, commandes, stocks) et compatibilité avec l'hébergement choisi. |
+| Pourquoi PostgreSQL/Neon ? | Requêtes relationnelles (panier, commandes, stocks), serverless et scaling à zéro. Le projet a été porté de MySQL à PostgreSQL pour l'hébergement Vercel. |
 | Où est le JWT ? | Dans `localStorage` sous `ap_token`, ajouté par l'intercepteur Axios. |
 | Comment empêcher un client d'accéder à `/admin` ? | Deux niveaux : `ProtectedRoute admin` côté front et `requireAdmin` côté serveur. |
 | Que se passe-t-il si le stock tombe à 0 ? | Le produit affiche « Rupture de stock », le bouton est désactivé, et l'API refuse l'ajout. |
@@ -246,7 +249,7 @@ Liste des lignes, boutons + / −, retrait, total. À 0, la ligne est supprimée
 ## 4. Commandes à connaître par cœur
 
 ```bash
-docker compose up -d mysql          # lancer MySQL
+docker compose up -d postgres       # base locale optionnelle
 cd server && npm run prisma:deploy  # créer les tables
 cd server && npm run seed           # produits + comptes démo
 cd server && npm run dev            # API :5000
