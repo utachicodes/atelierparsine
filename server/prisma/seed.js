@@ -180,8 +180,15 @@ async function main() {
   }
 
   // Upsert = "insère ou mets à jour" : on peut relancer `npm run seed` sans doublons.
+  // Photos de l'atelier fournies avec le site (modifiables ensuite depuis l'admin).
+  const photoFor = (slug) => {
+    if (slug.includes('oreo')) return '/images/styled-oreo.jpg';
+    if (slug.includes('speculos')) return '/images/styled-speculoos.jpg';
+    return null;
+  };
+
   for (const product of products) {
-    const data = { ...product, layers: JSON.stringify(product.layers) };
+    const data = { imageUrl: photoFor(product.slug), ...product, layers: JSON.stringify(product.layers) };
     await prisma.product.upsert({
       where: { slug: product.slug },
       update: data,

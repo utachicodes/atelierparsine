@@ -16,7 +16,7 @@ export function serializeProduct(product) {
 productsRouter.get('/', async (req, res, next) => {
   try {
     const { category, format, search } = req.query;
-    const where = {};
+    const where = { archived: false };
 
     if (category) where.category = category;
     if (format) where.format = format;
@@ -37,7 +37,7 @@ productsRouter.get('/', async (req, res, next) => {
 productsRouter.get('/:slug', async (req, res, next) => {
   try {
     const product = await prisma.product.findUnique({ where: { slug: req.params.slug } });
-    if (!product) return res.status(404).json({ error: 'Produit introuvable.' });
+    if (!product || product.archived) return res.status(404).json({ error: 'Produit introuvable.' });
     res.json(serializeProduct(product));
   } catch (err) {
     next(err);

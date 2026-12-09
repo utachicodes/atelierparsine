@@ -8,6 +8,7 @@ import { productsRouter } from './routes/products.js';
 import { cartRouter } from './routes/cart.js';
 import { ordersRouter } from './routes/orders.js';
 import { adminRouter } from './routes/admin.js';
+import { imagesRouter } from './routes/images.js';
 import { notFound, errorHandler } from './middleware/error.js';
 
 export const app = express();
@@ -17,6 +18,8 @@ app.use(helmet());
 app.use(cors({
   origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(','),
 }));
+// Les photos envoyées depuis l'admin dépassent 1 Mo : limite plus large sur cette seule route.
+app.use('/api/admin/products/:id/image', express.json({ limit: '6mb' }));
 app.use(express.json({ limit: '1mb' }));
 
 // Limite les tentatives de connexion / création de compte (brute force).
@@ -34,6 +37,7 @@ app.use('/api/auth', authRouter);       // public + /me protégé
 app.use('/api/products', productsRouter); // catalogue public
 app.use('/api/cart', cartRouter);       // protégé
 app.use('/api/orders', ordersRouter);   // protégé
+app.use('/api/images', imagesRouter);   // photos des produits, public
 app.use('/api/admin', adminRouter);     // protégé + ADMIN
 
 app.use(notFound);

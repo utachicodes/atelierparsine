@@ -35,8 +35,6 @@ export default function Register() {
       eyebrow="Bienvenue dans l’atelier"
       title="Créer *mon compte.*"
       subtitle="Votre panier et vos commandes vous attendent."
-      photo="/images/styled-speculoos.jpg"
-      caption="« Une petite pause douce, prête à partager. »"
     >
       <form onSubmit={handleSubmit} className="form">
         <Field label="Votre nom" required minLength={2} autoComplete="name" value={form.name} onChange={set('name')} />

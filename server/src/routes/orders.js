@@ -30,7 +30,7 @@ ordersRouter.post('/', async (req, res, next) => {
 
       for (const item of cart.items) {
         const product = await tx.product.findUnique({ where: { id: item.productId } });
-        if (!product || product.stock < item.quantity) {
+        if (!product || product.archived || product.stock < item.quantity) {
           fail(409, `Rupture de stock : ${product?.name || 'un produit'} n’est plus disponible.`);
         }
 
