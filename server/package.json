@@ -6,6 +6,7 @@
   "description": "API REST AtelierParsine - Express, Prisma, MySQL",
   "scripts": {
     "dev": "node --watch src/index.js",
+    "build": "prisma generate",
     "start": "node src/index.js",
     "seed": "node prisma/seed.js",
     "prisma:generate": "prisma generate",
