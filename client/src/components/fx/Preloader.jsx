@@ -11,8 +11,9 @@ export const useIntro = () => useContext(IntroContext);
 const SEEN_KEY = 'ap_intro_seen';
 
 export function IntroProvider({ children }) {
+  // Seulement à l'arrivée sur l'accueil : un lien direct (carte, atelier…) s'ouvre tout de suite.
   const skip = typeof window !== 'undefined'
-    && (sessionStorage.getItem(SEEN_KEY) || prefersReducedMotion());
+    && (window.location.pathname !== '/' || sessionStorage.getItem(SEEN_KEY) || prefersReducedMotion());
   const [ready, setReady] = useState(Boolean(skip));
   const [show, setShow] = useState(!skip);
 
@@ -42,16 +43,24 @@ function Preloader({ onDone }) {
   useEffect(() => {
     lockScroll(true);
     // Le compteur ralentit vers la fin, comme un vrai chargement.
-    const controls = animate(count, 100, { duration: 2.1, ease: [0.65, 0, 0.35, 1] });
-    controls.then(() => setTimeout(onDone, 250));
-    return () => { controls.stop(); lockScroll(false); };
+    const controls = animate(count, 100, { duration: 1.2, ease: [0.65, 0, 0.35, 1] });
+    controls.then(() => setTimeout(onDone, 150));
+    // Un clic ou une touche passe l'écran d'ouverture.
+    const skipNow = () => { controls.stop(); onDone(); };
+    window.addEventListener('pointerdown', skipNow, { once: true });
+    window.addEventListener('keydown', skipNow, { once: true });
+    return () => {
+      controls.stop(); lockScroll(false);
+      window.removeEventListener('pointerdown', skipNow);
+      window.removeEventListener('keydown', skipNow);
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <motion.div
       className="preloader"
       initial={{ y: 0 }}
-      exit={{ y: '-100%', transition: { duration: 1.1, ease: ease.inOut } }}
+      exit={{ y: '-100%', transition: { duration: 0.8, ease: ease.inOut } }}
     >
       <motion.div
         className="preloader-seal"

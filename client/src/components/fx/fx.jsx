@@ -13,7 +13,7 @@ import { useIntro } from './Preloader.jsx';
 export function SmoothScroll() {
   useEffect(() => {
     if (prefersReducedMotion()) return undefined;
-    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true });
+    const lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1, smoothWheel: true });
     setLenis(lenis);
     let frame;
     const raf = (time) => { lenis.raf(time); frame = requestAnimationFrame(raf); };
