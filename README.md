@@ -3,7 +3,7 @@
 Application web fullstack pour la boulangerie **AtelierParsine** : vitrine chaleureuse, catalogue, animation « éclatée » des couches, comptes clients, panier par utilisateur, commandes, espace administrateur, et parcours « mot de passe oublié » pour la démonstration.
 
 **🌐 Application en ligne : https://atelierparisine.utachi.website**  
-**📦 Dépôt GitHub : https://github.com/utachicodes/atelierparisine**
+**📦 Dépôt GitHub : https://github.com/utachicodes/atelierparsine**
 
 > **Langue :** interface en français (détails des couches aussi en anglais) · **Prix :** FCFA · **Charte :** violet clair & blanc.
 
@@ -149,11 +149,13 @@ AdjaProject/
 3. **Front Vercel** : projet `atelierparisine`, `rootDir: client`, variable `VITE_API_URL=https://atelierparisine-api.vercel.app`. `client/vercel.json` réécrit les routes SPA vers `index.html`.
 4. **Domaine** : `atelierparisine.utachi.website` ajouté au projet front (certificat émis, DNS Vercel).
 
-Commandes utilisables pour redéployer :
+Les deux projets Vercel sont reliés au dépôt GitHub (`rootDirectory` : `client` et `server`) : **chaque push sur `main` redéploie le front et l'API**. Les autres branches donnent des déploiements de prévisualisation.
+
+Redéploiement manuel, depuis la racine du dépôt si besoin :
 
 ```bash
-vercel deploy --cwd server --prod --yes --project atelierparisine-api
-vercel deploy --cwd client --prod --yes --project atelierparisine
+vercel deploy --prod --yes --project atelierparisine-api
+vercel deploy --prod --yes --project atelierparisine
 ```
 
 ---
