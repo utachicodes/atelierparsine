@@ -24,7 +24,7 @@ Application web fullstack pour la boulangerie **AtelierParsine** : vitrine chale
 - **Accueil chaleureux** : premier écran de bienvenue, puis seulement après l'invitation à créer un compte / se connecter.
 - **Inscription & connexion** : mot de passe haché avec bcrypt, JWT signé conservé dans `localStorage`.
 - **Autorisation** : deux rôles — `CLIENT` (commande) et `ADMIN` (gère stocks, produits, commandes). Les routes API admin vérifient le rôle côté serveur, pas seulement côté front.
-- **Catalogue** : 7 produits, filtres par famille et par format, badge **« Rupture de stock »** dès que `stock = 0`.
+- **Catalogue** : 7 produits, filtres par famille et par format, badge **« Rupture de stock · Out of stock »** dès que `stock = 0`.
 - **Animations produit** :
   - *Tiramisu* : le pot à gauche, les couches une par une à droite. Survolez une couche : elle s'allume dans le pot. Bouton « Rejouer ».
   - *Choux à la crème* : boîte de 6 choux cliquable, coupe transversale avec flèche vers le nom de la garniture (vanille / chocolat / cœur caramel beurre salé).

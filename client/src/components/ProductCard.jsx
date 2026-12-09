@@ -14,7 +14,7 @@ export default function ProductCard({ product, onOpen, onAdd }) {
         ) : (
           <PotArt steps={product.layers?.steps} compact />
         )}
-        {outOfStock && <span className="stock-badge">Rupture de stock</span>}
+        {outOfStock && <span className="stock-badge">Rupture de stock · Out of stock</span>}
       </div>
 
       <div className="product-info">
