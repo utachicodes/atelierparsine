@@ -165,12 +165,16 @@ Les illustrations CSS (en attendant vos photos).
 - `PotArt` : `steps.map(...).reverse()` car la première couche de la recette est en **bas** du pot. Chaque `div` est une couche colorée ; `active === index` ajoute la classe `is-active` (zoom + halo).
 - `ChouxArt` : `flatMap` transforme « 2 vanille, 2 chocolat, 2 caramel » en 6 choux cliquables. Le 3ᵉ parfum reçoit un petit `chou-heart` pour le cœur au caramel beurre salé.
 
-### `components/TiramisuAnimation.jsx` — l'animation à expliquer
-- States : `active` (couche survolée) et `play` (compteur pour rejouer).
-- `<PotArt active={active} onLayerClick={setActive} />` : la vue de gauche.
-- La liste de droite : chaque `<li>` a `style={{ '--delay': index * 70 + 'ms' }}`. En CSS, `animation: layerReveal .45s both; animation-delay: var(--delay)` : les lignes apparaissent en cascade.
-- `key={play}` sur la `<ol>` : changer la key démonte/remonte la liste → l'animation CSS repart du début. C'est l'astuce React à expliquer.
-- `onMouseEnter={() => setActive(index)}` : survolez une ligne, la couche correspondante s'allume dans le pot.
+### `components/TiramisuAnimation.jsx` + `ExplodedTiramisu.jsx` — l'animation à expliquer
+Inspirée de la maquette `adjastuff.jpeg` que la propriétaire a montrée : un empilement **éclaté**, chaque couche étant un disque séparé relié à son étiquette par une ligne pointillée.
+
+- States du parent : `active` (couche survolée), `exploded` (pile assemblée ou séparée), `play` (compteur pour rejouer).
+- `useEffect` : au montage et à chaque rejeu, on remet `exploded = false`, puis un `setTimeout(250ms)` le repasse à `true`. La transition CSS de `gap` (2px → 16px) fait physiquement « éclater » les couches.
+- `ExplodedTiramisu` inverse la liste des couches (`steps.map(...).reverse()`) car la première couche de la recette est en bas du pot.
+- Chaque ligne est une grille `[disque] [pointillés] [étiquette]` avec `style={{ '--i': position }}`. Le CSS utilise `transition-delay: calc(var(--i) * 75ms)` : les couches et leurs étiquettes apparaissent en cascade.
+- `textureOf(label)` choisit un motif CSS selon le nom : boudoir (points), chantilly (crème), chocolat, croustillant (feuilletine), oreo/spéculoos (éclats).
+- `key={play}` sur la `<div class="exploded">` : changer la key démonte/remonte le composant → l'animation repart de zéro. C'est l'astuce React à expliquer.
+- `onMouseEnter / onFocus / onClick` mettent `active`, ce qui ajoute `is-active` sur le disque et sur son étiquette (zoom + halo violet).
 
 ### `components/ChouxAnimation.jsx`
 Même idée : `ChouxArt` à gauche, liste des 3 garnitures à droite, et un panneau `choux-detail` avec une flèche `➜` qui apparaît quand un chou est sélectionné (`key={chosen.index}` relance l'animation).
