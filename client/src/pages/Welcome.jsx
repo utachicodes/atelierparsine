@@ -1,70 +1,240 @@
-import { useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { PotArt, ChouxArt } from '../components/ProductArt.jsx';
+import {
+  Magnetic, Marquee, PageShell, ParallaxImage, Reveal, RotatingSeal, SplitText,
+} from '../components/fx/fx.jsx';
+import { useIntro } from '../components/fx/Preloader.jsx';
+import Tub, { LiveTub } from '../components/tiramisu/Tub.jsx';
+import { ChouxBox, ChouCut, expandChoux } from '../components/choux/Choux.jsx';
+import { heroPhotos } from '../lib/media.js';
+import { ease } from '../lib/motion.js';
+
+// Recette exacte du Tiramisu Oreo 380 ml (identique au seed) pour la vitrine.
+const OREO_380 = [
+  { label: '3 boudoirs, 1re couche', detail: '3 Boudoir Biscuits (first layer)', color: '#C9A46A' },
+  { label: 'Filet de chocolat', detail: 'Chocolate Drizzle', color: '#5D4037' },
+  { label: 'Brisures d’Oreo', detail: 'Crushed Oreo', color: '#3B3B42' },
+  { label: 'Chantilly mascarpone', detail: 'Chantilly Mascarpone', color: '#FFF8E7' },
+  { label: '3 boudoirs, 2e couche', detail: '3 Boudoir Biscuits (second layer)', color: '#C9A46A' },
+  { label: 'Chantilly mascarpone', detail: 'Chantilly Mascarpone (again)', color: '#FFF8E7' },
+  { label: 'Brisures d’Oreo sur les bords & Oreo entier au centre', detail: 'Crushed Oreo on the edge & whole Oreo in the center', color: '#2E2E34' },
+];
+
+const CHOUX = [
+  { label: 'Crème diplomate vanille', count: 2, color: '#F7E7B4', detail: 'Choux Shell + Crème Diplomate (only the cream).' },
+  { label: 'Crème diplomate au caramel beurre salé', count: 2, color: '#C9895B', detail: 'Choux Shell + Crème Diplomate + Cœur au caramel beurre salé.' },
+  { label: 'Crème diplomate chocolat', count: 2, color: '#6D4C41', detail: 'Choux Shell + Crème Diplomate Chocolat.' },
+];
 
 export default function Welcome() {
-  const { user, loading } = useAuth();
-  // Étape 0 = accueil chaleureux, étape 1 = on demande enfin de se connecter.
-  const [step, setStep] = useState(0);
+  const { user } = useAuth();
+  return (
+    <PageShell className="home">
+      <Hero user={user} />
+      <Marquee items={['Tiramisu Oreo', 'Spéculoos', 'Choco Crunch', 'Choux à la crème', 'Fait main', 'Chantilly mascarpone']} />
+      <LayersScroll />
+      <Duo />
+      <BuilderTeaser />
+      <ChouxSection />
+    </PageShell>
+  );
+}
 
-  if (loading) return <div className="page-loading">Ouverture de l’atelier…</div>;
-  if (user) return <Navigate to="/catalogue" replace />;
+// ---------------------------------------------------------------------- Hero
+function Hero({ user }) {
+  const { ready } = useIntro();
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const titleY = useTransform(scrollYProgress, [0, 1], ['0%', '30%']);
+  const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
   return (
-    <section className="welcome">
-      <div className="welcome-copy">
-        <span className="eyebrow">✦ AtelierParsine · fait maison</span>
+    <section className="hero" ref={ref}>
+      <motion.div className="hero-copy" style={{ y: titleY, opacity: fade }}>
+        <motion.span
+          className="eyebrow"
+          initial={{ opacity: 0, y: 12 }}
+          animate={ready ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.9, ease: ease.out, delay: 0.1 }}
+        >
+          Bakery · Choux & tiramisus
+        </motion.span>
+        <h1 className="hero-title">
+          <SplitText text="Atelier" delay={0.15} />
+          <SplitText text="*Parsine*" delay={0.28} className="hero-title-2" />
+        </h1>
+        <motion.p
+          className="hero-lead"
+          initial={{ opacity: 0, y: 18 }}
+          animate={ready ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 1, ease: ease.out, delay: 0.7 }}
+        >
+          Des tiramisus en pot et des choux garnis de crème diplomate.
+        </motion.p>
+        <motion.div
+          className="hero-actions"
+          initial={{ opacity: 0, y: 18 }}
+          animate={ready ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 1, ease: ease.out, delay: 0.85 }}
+        >
+          <Magnetic>
+            <Link to="/catalogue" className="btn btn-dark btn-large" data-cursor="Carte">
+              Découvrir la carte
+            </Link>
+          </Magnetic>
+          <Link to="/atelier" className="link-arrow">Monter mon tiramisu</Link>
+          {!user && <Link to="/login" className="link-quiet">Se connecter</Link>}
+        </motion.div>
+      </motion.div>
 
-        {step === 0 ? (
-          <>
-            <h1>Une petite pause douce, <em>prête à partager.</em></h1>
-            <p className="welcome-lead">
-              Bienvenue dans notre atelier. Ici, chaque tiramisu est monté couche par couche,
-              et chaque choux est garni à la main. Prenez un moment, découvrez, puis faites-vous plaisir.
+      <div className="hero-visual">
+        <ParallaxImage src={heroPhotos.speculos} alt="Tiramisu spéculoos de l’atelier" className="arch arch-a" onMount delay={0.2} amount={8} />
+        <ParallaxImage src={heroPhotos.oreo} alt="Tiramisu Oreo de l’atelier" className="arch arch-b" onMount delay={0.38} amount={16} />
+        <motion.div
+          className="hero-seal"
+          initial={{ scale: 0, rotate: -40 }}
+          animate={ready ? { scale: 1, rotate: 0 } : {}}
+          transition={{ type: 'spring', stiffness: 120, damping: 14, delay: 1 }}
+        >
+          <RotatingSeal size={132} />
+        </motion.div>
+      </div>
+
+      <motion.div
+        className="hero-scroll"
+        initial={{ opacity: 0 }}
+        animate={ready ? { opacity: 1 } : {}}
+        transition={{ delay: 1.4, duration: 1 }}
+        style={{ opacity: fade }}
+      >
+        <span>Défiler</span>
+        <span className="hero-scroll-line" />
+      </motion.div>
+    </section>
+  );
+}
+
+// -------------------------------------------------------- Couches au scroll
+function LayersScroll() {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  // Le défilement verse les couches une à une, puis les sépare.
+  const rawLevel = useTransform(scrollYProgress, [0.04, 0.6], [0, OREO_380.length]);
+  const level = useSpring(rawLevel, { stiffness: 120, damping: 26, mass: 0.5 });
+  const rawExplode = useTransform(scrollYProgress, [0.66, 0.9], [0, 1]);
+  const explode = useSpring(rawExplode, { stiffness: 80, damping: 18, mass: 0.6 });
+  const [active, setActive] = useState(-1);
+  const counter = useTransform(rawLevel, (v) => String(Math.min(7, Math.max(1, Math.ceil(v)))).padStart(2, '0'));
+
+  return (
+    <section className="layers-scroll" ref={ref}>
+      <div className="layers-sticky">
+        <div className="layers-copy">
+          <span className="eyebrow">Anatomie · Tiramisu Oreo 380 ml</span>
+          <SplitText as="h2" text="Le Tiramisu Oreo, *dans l’ordre.*" onView />
+          <Reveal delay={0.2}>
+            <p>
+              Deux étages de boudoirs imbibés, un filet de chocolat, des éclats d’Oreo et
+              une chantilly au mascarpone. Faites défiler pour remplir le pot, puis l’ouvrir.
             </p>
-            <div className="welcome-actions">
-              <button type="button" className="btn btn-primary" onClick={() => setStep(1)}>
-                Entrer dans l’atelier →
-              </button>
-              <Link to="/catalogue" className="text-link">Découvrir la carte sans compte</Link>
-            </div>
-          </>
-        ) : (
-          <div className="welcome-step-two">
-            <h1>Faisons connaissance 💜</h1>
-            <p className="welcome-lead">
-              Créez votre compte pour retrouver votre panier et suivre vos commandes.
-              Vous êtes déjà client ? Il vous suffit de vous connecter.
-            </p>
-            <div className="welcome-actions">
-              <Link to="/register" className="btn btn-primary">Créer mon compte</Link>
-              <Link to="/login" className="btn btn-secondary">J’ai déjà un compte</Link>
-            </div>
-            <button type="button" className="text-link" onClick={() => setStep(0)}>← Retour</button>
+          </Reveal>
+          <div className="layers-counter">
+            <motion.span>{counter}</motion.span>
+            <span>/ 07</span>
           </div>
-        )}
+        </div>
+        <div className="layers-visual">
+          <Tub steps={OREO_380} level={level} explode={explode} active={active} setActive={setActive} showLabels />
+        </div>
       </div>
+    </section>
+  );
+}
 
-      <div className="welcome-art" aria-hidden="true">
-        <div className="welcome-art-pot">
-          <PotArt compact steps={[
-            { label: 'Boudoir', color: '#C9A46A' },
-            { label: 'Chantilly mascarpone', color: '#FFF8E7' },
-            { label: 'Brisures d’Oreo', color: '#3B3B42' },
-            { label: 'Crème mascarpone', color: '#FFF1DC' },
-          ]} />
-        </div>
-        <div className="welcome-art-choux">
-          <ChouxArt compact fillings={[
-            { count: 2, color: '#F7E7B4' },
-            { count: 2, color: '#6D4C41' },
-            { count: 2, color: '#C9895B' },
-          ]} />
-        </div>
-        <span className="sparkle sparkle-1">✦</span>
-        <span className="sparkle sparkle-2">✧</span>
+// ------------------------------------------------------------- Deux photos
+function Duo() {
+  return (
+    <section className="duo">
+      <div className="duo-head">
+        <span className="eyebrow">Le format signature</span>
+        <SplitText as="h2" text="Deux parfums en *380 ml.*" onView />
       </div>
+      <div className="duo-grid">
+        <Link to="/catalogue" className="duo-card" data-cursor="Voir">
+          <ParallaxImage src={heroPhotos.styledSpeculos} alt="Tiramisu spéculoos" amount={10} />
+          <div className="duo-caption">
+            <span>01</span>
+            <strong>Spéculoos</strong>
+            <small>Crème Lotus Biscoff · brisures · biscuit entier</small>
+          </div>
+        </Link>
+        <Link to="/catalogue" className="duo-card duo-card--offset" data-cursor="Voir">
+          <ParallaxImage src={heroPhotos.styledOreo} alt="Tiramisu Oreo" amount={10} delay={0.1} />
+          <div className="duo-caption">
+            <span>02</span>
+            <strong>Oreo</strong>
+            <small>Filet de chocolat · éclats d’Oreo · Oreo entier</small>
+          </div>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+// ----------------------------------------------------------- Atelier teaser
+function BuilderTeaser() {
+  return (
+    <section className="teaser">
+      <div className="teaser-inner">
+        <span className="eyebrow eyebrow-light">L’atelier de montage</span>
+        <SplitText as="h2" text="Montez-le *vous-même.*" onView />
+        <Reveal delay={0.15}>
+          <p>Choisissez un parfum, puis déposez chaque couche dans le pot, dans l’ordre exact de la recette.</p>
+        </Reveal>
+        <Reveal delay={0.25}>
+          <Magnetic>
+            <Link to="/atelier" className="btn btn-light btn-large" data-cursor="Entrer">Entrer dans l’atelier</Link>
+          </Magnetic>
+        </Reveal>
+      </div>
+      <div className="teaser-stack" aria-hidden="true">
+        <LiveTub steps={OREO_380} mode="loop" />
+      </div>
+    </section>
+  );
+}
+
+// ------------------------------------------------------------------ Choux
+function ChouxSection() {
+  const [selected, setSelected] = useState(2);
+  const choux = expandChoux(CHOUX);
+  const chosen = choux[selected];
+
+  return (
+    <section className="choux-section">
+      <div className="choux-copy">
+        <span className="eyebrow">Boîte de 6 · 2 000 FCFA</span>
+        <SplitText as="h2" text="Six choux, *trois cœurs.*" onView />
+        <Reveal delay={0.15}>
+          <p>Vanille, caramel beurre salé avec son cœur coulant, chocolat. Touchez un chou pour l’ouvrir.</p>
+        </Reveal>
+        <motion.div
+          key={selected}
+          className="choux-caption"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: ease.out, delay: 0.2 }}
+        >
+          <strong>{chosen.label}</strong>
+          <small>{chosen.detail}</small>
+        </motion.div>
+      </div>
+      <Reveal className="choux-demo">
+        <ChouxBox fillings={CHOUX} selected={selected} onSelect={setSelected} />
+        <ChouCut key={selected} filling={chosen} open />
+      </Reveal>
     </section>
   );
 }

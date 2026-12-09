@@ -1,4 +1,4 @@
-# Code walkthrough — AtelierParsine
+# Code walkthrough · AtelierParsine
 
 Ce document est fait pour **préparer la soutenance** : pour chaque fichier, il dit ce que fait le code et ce que vous pouvez dire au professeur. Gardez-le ouvert pendant la démo.
 
@@ -20,7 +20,7 @@ React (states → re-render → animations CSS)
 
 ---
 
-## 1. Backend — `server/`
+## 1. Backend · `server/`
 
 ### `prisma/schema.prisma`
 Le **contrat de la base**. On y déclare 4 modèles et 4 enums.
@@ -74,7 +74,7 @@ Fabrique un middleware à partir d'un schéma **Zod**. Si `safeParse` échoue, o
 ### `src/routes/auth.js`
 Routes publiques sauf `/me`.
 
-1. **register** : on vérifie d'abord l'email (`findUnique`), puis on hash, puis `prisma.user.create` avec `cart: { create: {} }` — le panier est créé en même temps que le compte. On renvoie le JWT.
+1. **register** : on vérifie d'abord l'email (`findUnique`), puis on hash, puis `prisma.user.create` avec `cart: { create: {} }` : le panier est créé en même temps que le compte. On renvoie le JWT.
 2. **login** : `findUnique` + `comparePassword`. **Important** : on utilise le même message d'erreur si l'email n'existe pas ou si le mot de passe est faux, pour ne pas révéler quels comptes existent.
 3. **me** : route protégée, renvoie `req.user` posé par le middleware. React l'appelle au chargement pour savoir si le jeton stocké est encore bon.
 4. **forgot-password (bonus)** : génère 32 octets aléatoires en hexa, stocke le SHA-256 + date d'expiration, construit le lien `${CLIENT_URL}/reset-password?token=...`, l'affiche dans la console et le renvoie dans la réponse (mode démo). Si l'email n'existe pas, on renvoie tout de même un message neutre.
@@ -96,7 +96,7 @@ Routes publiques sauf `/me`.
 - `PUT /items/:productId` avec `quantity = 0` supprime la ligne.
 - `DELETE /items/:productId` supprime la ligne.
 
-### `src/routes/orders.js` — la partie la plus importante à maîtriser
+### `src/routes/orders.js` : la partie la plus importante à maîtriser
 `POST /` utilise `prisma.$transaction(async (tx) => { ... })` :
 
 1. On lit le panier et ses lignes. Panier vide → erreur 400.
@@ -116,7 +116,7 @@ Routes publiques sauf `/me`.
 - `POST /products` et `PATCH /products/:id` : `toData()` sérialise `layers` en JSON avant l'écriture.
 
 ### `src/app.js`
-Ordre des `app.use` — à expliquer dans cet ordre :
+Ordre des `app.use`, à expliquer dans cet ordre :
 1. `helmet()` : en-têtes HTTP de sécurité.
 2. `cors({ origin: CLIENT_URL.split(',') })` : seul le front autorisé peut appeler l'API.
 3. `express.json()` : parse le corps des requêtes.
@@ -141,10 +141,10 @@ Le SQL généré par `prisma migrate diff`. En production, `prisma migrate deplo
 
 ---
 
-## 2. Frontend — `client/src/`
+## 2. Frontend · `client/src/`
 
 ### `api.js`
-Une seule instance Axios. L'intercepteur `request.use` ajoute le JWT à chaque appel. **À dire :** « Je n'ai pas à répéter le token dans chaque page ; un seul endroit le gère. »
+Une seule instance Axios. L'intercepteur `request.use` ajoute le JWT à chaque appel. Un intercepteur `response.use` nettoie les libellés reçus (les anciens tirets « — » deviennent des virgules). **À dire :** « Je n'ai pas à répéter le token dans chaque page ; un seul endroit le gère. »
 
 ### `context/AuthContext.jsx`
 - State `user` + `loading`.
@@ -157,44 +157,70 @@ Une seule instance Axios. L'intercepteur `request.use` ajoute le JWT à chaque a
 Même principe. Le `useEffect` dépend de `[user]` : quand l'utilisateur change, le panier est rechargé (ou vidé si déconnecté). `checkout` appelle `POST /orders` puis vide le panier local.
 
 ### `App.jsx`
-`BrowserRouter > AuthProvider > CartProvider > Navbar + Routes + Footer`.
-Les routes `/commandes` et `/admin` sont enveloppées dans `ProtectedRoute`. `*` redirige vers l'accueil.
+`MotionConfig > BrowserRouter > AuthProvider > CartProvider > IntroProvider > SmoothScroll`, puis le curseur, la navbar, les routes animées et le footer.
+- `AnimatedRoutes` : `AnimatePresence mode="wait"` avec la route comme `key` ; chaque page est enveloppée dans `PageShell` (rideau bordeaux entre deux pages).
+- Les pages de connexion et `/atelier` sont « nues » : pas de navbar ni de footer.
+- `/commandes` et `/admin` sont enveloppées dans `ProtectedRoute`. `*` redirige vers l'accueil.
+- `MotionConfig reducedMotion="user"` respecte le réglage « réduire les animations » du système.
+
+### `lib/`
+- `motion.js` : courbes (`ease`) et ressorts (`spring`) partagés, `prefersReducedMotion()`.
+- `lenis.js` : défilement fluide (Lenis) et `lockScroll` pour bloquer la page quand une fiche est ouverte.
+- `random.js` : générateur pseudo-aléatoire à graine (`rng`, `hashString`). Les irrégularités « faites main » des dessins sont donc identiques à chaque rendu.
+- `media.js` : associe un produit à sa photo dans `public/images/`.
+
+### `components/fx/`
+- `fx.jsx` : briques d'animation réutilisées partout : `SplitText` (titre révélé mot par mot), `Reveal`, `Magnetic` (bouton attiré par la souris), `Marquee`, `ParallaxImage`, `RotatingSeal` (le sceau du logo), `PageShell`.
+- `Preloader.jsx` : écran d'ouverture (sceau + compteur), joué une fois par session (`sessionStorage`).
+- `Cursor.jsx` : curseur personnalisé, seulement sur souris (`pointer: fine`).
 
 ### `components/ProtectedRoute.jsx`
-3 cas, dans cet ordre : chargement → « Ouverture… » ; pas d'utilisateur → redirection `/login` ; admin requis et rôle incorrect → redirection `/catalogue`. **À dire :** « Le front cache l'accès, mais la vraie sécurité est aussi côté serveur dans `requireAdmin`. »
+3 cas, dans cet ordre : chargement → monogramme animé ; pas d'utilisateur → redirection `/login` ; admin requis et rôle incorrect → redirection `/catalogue`. **À dire :** « Le front cache l'accès, mais la vraie sécurité est aussi côté serveur dans `requireAdmin`. »
 
-### `components/ProductArt.jsx`
-Les illustrations CSS (en attendant vos photos).
-- `PotArt` : `steps.map(...).reverse()` car la première couche de la recette est en **bas** du pot. Chaque `div` est une couche colorée ; `active === index` ajoute la classe `is-active` (zoom + halo).
-- `ChouxArt` : `flatMap` transforme « 2 vanille, 2 chocolat, 2 caramel » en 6 choux cliquables. Le 3ᵉ parfum reçoit un petit `chou-heart` pour le cœur au caramel beurre salé.
+### `components/tiramisu/Tub.jsx` : l'animation à expliquer
+La barquette transparente vue de face, dessinée en SVG. Deux valeurs animées pilotent tout :
+- `level` (de 0 à n) : quantité versée. `2.4` = deux couches pleines, la troisième en train d'être versée.
+- `explode` (de 0 à 1) : les couches se séparent pour être lues.
 
-### `components/TiramisuAnimation.jsx` + `ExplodedTiramisu.jsx` — l'animation à expliquer
-Inspirée de la maquette `adjastuff.jpeg` que la propriétaire a montrée : un empilement **éclaté**, chaque couche étant un disque séparé relié à son étiquette par une ligne pointillée.
+Points clés :
+- `tubGeometry(steps)` calcule l'épaisseur de chaque couche selon sa nature (`layerKinds.js` déduit boudoir, crème, filet, éclats… à partir du libellé du seed), la hauteur du pot et la position de chaque couche. Le builder s'en sert pour placer la jauge et les étiquettes.
+- Chaque couche est une forme entre deux bords ondulés. Pendant le versement, son bord supérieur monte (`topEdge`) avec un léger clapotis pour les liquides. Les détails (alvéoles des boudoirs, éclats, filet) sont dessinés une fois et **découpés** par la forme animée (`clipPath`) : la matière se révèle au lieu de glisser.
+- `Pour` dessine ce qui tombe dans la couche en cours : poche à douille et jet pour la crème, flacon pour le filet, pluie de morceaux pour les éclats, boudoirs lâchés un par un.
+- Quand on sépare les couches, chacune dérive un peu en x et en rotation (graine fixe) : rendu « posé à la main ». Une ombre portée apparaît entre deux couches proches.
+- `LiveTub` : version autonome. `mode="loop"` remplit, ouvre, recommence (vitrine de l'accueil) ; `mode="hover"` s'ouvre au survol (cartes du catalogue).
+- Les valeurs sont des `MotionValue` (motion/react) : aucun rendu React à chaque image, seuls les attributs SVG changent.
 
-- States du parent : `active` (couche survolée), `exploded` (pile assemblée ou séparée), `play` (compteur pour rejouer).
-- `useEffect` : au montage et à chaque rejeu, on remet `exploded = false`, puis un `setTimeout(250ms)` le repasse à `true`. La transition CSS de `gap` (2px → 16px) fait physiquement « éclater » les couches.
-- `ExplodedTiramisu` inverse la liste des couches (`steps.map(...).reverse()`) car la première couche de la recette est en bas du pot.
-- Chaque ligne est une grille `[disque] [pointillés] [étiquette]` avec `style={{ '--i': position }}`. Le CSS utilise `transition-delay: calc(var(--i) * 75ms)` : les couches et leurs étiquettes apparaissent en cascade.
-- `textureOf(label)` choisit un motif CSS selon le nom : boudoir (points), chantilly (crème), chocolat, croustillant (feuilletine), oreo/spéculoos (éclats).
-- `key={play}` sur la `<div class="exploded">` : changer la key démonte/remonte le composant → l'animation repart de zéro. C'est l'astuce React à expliquer.
-- `onMouseEnter / onFocus / onClick` mettent `active`, ce qui ajoute `is-active` sur le disque et sur son étiquette (zoom + halo violet).
+Utilisations : accueil (le défilement remplit puis sépare), fiche produit (remplit à l'ouverture, bouton « Remplir à nouveau »), atelier (chaque clic verse une couche).
 
-### `components/ChouxAnimation.jsx`
-Même idée : `ChouxArt` à gauche, liste des 3 garnitures à droite, et un panneau `choux-detail` avec une flèche `➜` qui apparaît quand un chou est sélectionné (`key={chosen.index}` relance l'animation).
+### `components/choux/Choux.jsx`
+`ChouxBox` : boîte de 6 choux (le seed dit « 2 vanille, 2 caramel, 2 chocolat », `expandChoux` en fait 6). `ChouCut` : un chou coupé, le chapeau se soulève et montre la garniture ; le caramel beurre salé a son cœur coulant.
+
+### `components/ProductVisual.jsx`
+Photo du produit si l'atelier en a une, sinon la barquette (`LiveTub`) ou la boîte de choux dessinée.
 
 ### `components/ProductCard.jsx`
-Une carte = visuel + badge de rupture + infos + prix + 2 boutons. Si `stock === 0`, le bouton est `disabled` et le badge s'affiche. `imageUrl` (photo) sinon illustration CSS.
+Une carte = visuel + badge de rupture + infos + prix + bouton d'ajout (états « Ajouter », « … », « Ajouté »). Si `stock === 0`, le bouton est `disabled` et le badge s'affiche.
 
 ### `components/ProductModal.jsx`
-- `onClick={(e) => e.stopPropagation()}` sur la fenêtre : cliquer dedans ne ferme pas ; cliquer sur le fond (`onClick={onClose}`) ferme.
-- `useEffect` bloque le scroll du body et le restaure au démontage.
-- Choix de l'animation selon `product.category`.
-- `handleAdd` attrape les erreurs (par exemple « ruptured de stock ») et les affiche.
+- Panneau qui monte depuis le bas ; `Escape` ou clic sur le fond ferme, `lockScroll` bloque la page derrière.
+- `TiramisuStage` : verse les couches dans la barquette, puis les sépare ; la liste des couches se synchronise au survol.
+- `ChouxStage` : choisir un chou dans la boîte montre sa coupe.
+- `handleAdd` attrape les erreurs (par exemple rupture de stock) et les affiche.
+
+### `components/AuthLayout.jsx`
+Mise en page commune aux pages de connexion : photo à gauche, formulaire à droite, champ `Field` à étiquette flottante.
 
 ### `pages/Welcome.jsx`
-State `step` : 0 = accueil chaleureux, 1 = invitation à créer un compte. C'est la réponse directe à la consigne « accueillir avant de demander la connexion ». Si `user` existe, `<Navigate to="/catalogue" />`.
+Accueil : hero (photos en arche, sceau qui tourne), bandeau défilant, section collante où **le défilement remplit le Tiramisu Oreo** puis sépare ses couches, les deux photos, l'invitation à l'atelier, la section choux.
+
+### `pages/Atelier.jsx`
+Le builder. On choisit un parfum et un format ; le produit correspondant (`tiramisu-<parfum>-<format>`) fournit la recette.
+- Chaque clic (`addNext`) : l'interface s'efface, le nom de la couche apparaît en grand derrière le pot, `animate(level, count + 1)` verse la couche, puis l'interface revient avec la couche nommée, la jauge en ml et l'étape suivante sur l'arc.
+- Lecture automatique : une couche après l'autre jusqu'au récapitulatif.
+- Récapitulatif → ajout au panier réel (ou connexion si besoin).
 
 ### `pages/Login.jsx`, `Register.jsx`
+Login affiche les deux comptes de démonstration : un clic remplit le formulaire puis connecte (`client@atelierparsine.fr` / `Client123!`, `admin@atelierparsine.fr` / `Admin123!`).
 Formulaires contrôlés (`value` + `onChange`). `handleSubmit` appelle le contexte, puis `navigate`. Les erreurs API sont affichées via `errorMessage(err)` qui lit `err.response.data.error`.
 
 ### `pages/ForgotPassword.jsx` et `ResetPassword.jsx` (bonus)
@@ -217,14 +243,14 @@ Liste des lignes, boutons + / −, retrait, total. À 0, la ligne est supprimée
 ### `pages/Admin.jsx`
 - `Promise.all` charge stats + produits + commandes.
 - `saveStock` : `PATCH /admin/products/:id`, puis on remplace la ligne dans le state local (`setProducts(list => list.map(...))`) pour refléter le changement sans recharger la page.
-- `toggleRupture` : passe le stock à 0 ou à 10 — parfait pour la démo du badge.
+- `toggleRupture` : passe le stock à 0 ou à 10, parfait pour la démo du badge.
 - `setStatus` : `PATCH /admin/orders/:id/status`.
 - Formulaire d'ajout : `price` et `stock` sont convertis avec `Number()` car un `<input>` renvoie une chaîne.
 
 ### `styles.css`
-- Variables CSS en haut : toute la charte violet/blanc est centralisée (`--purple-*`, `--cream`, `--gold`).
-- `@keyframes` : `fadeUp`, `fadeIn`, `popIn`, `layerReveal`, `float`, `twinkle`.
-- Les media queries à la fin rendent la mise en page responsive.
+- Variables en haut : palette tirée du logo (`--wine` bordeaux, `--paper` crème, `--ink`), polices `--serif` (Cormorant Garamond) et `--sans` (Manrope).
+- `font-variant-numeric: lining-nums` : sans ça, Cormorant affiche « 100 » comme « I OO ».
+- Les media queries (1100 px, 720 px) et `prefers-reduced-motion` sont à la fin.
 
 ---
 
@@ -242,7 +268,8 @@ Liste des lignes, boutons + / −, retrait, total. À 0, la ligne est supprimée
 | Comment est calculé le total ? | `price × quantity` par ligne, sommé dans `cartResponse` ; recalculé côté serveur à la commande. |
 | Pourquoi un `$transaction` ? | Pour que stock et commande soient cohérents : tout ou rien. |
 | Comment marche le bonus reset ? | Jeton aléatoire → hash stocké + expiry 15 min → lien affiché → nouveau mot de passe → jeton effacé. |
-| Comment ajouter vos photos ? | Mettre le fichier dans `client/public/images` et renseigner `imageUrl` (admin ou seed). |
+| Comment ajouter vos photos ? | Mettre le fichier dans `client/public/images` et l'associer au produit dans `client/src/lib/media.js`. |
+| Comment marche l'animation du tiramisu ? | Une valeur `level` dit combien est versé ; chaque couche monte depuis le fond selon cette valeur. Les mêmes données du seed servent au catalogue, à la fiche et à l'atelier. |
 
 ---
 
@@ -258,4 +285,4 @@ cd client && npm run dev            # Front :5173
 
 Et la phrase à retenir pour conclure :
 
-> « L'originalité du projet, ce n'est pas seulement le panier : ce sont les animations qui expliquent le produit — les couches du tiramisu et l'intérieur des choux — avec des données décrites une seule fois dans le seed et réutilisées partout. »
+> « L'originalité du projet, ce n'est pas seulement le panier : ce sont les animations qui expliquent le produit (les couches du tiramisu et l'intérieur des choux), avec des données décrites une seule fois dans le seed et réutilisées partout. »

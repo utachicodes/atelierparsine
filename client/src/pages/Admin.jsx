@@ -1,6 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { LayoutGroup, animate, motion, useInView, useMotionValue, useTransform } from 'motion/react';
 import api from '../api.js';
 import { formatDate, formatPrice, labels, errorMessage } from '../utils/format.js';
+import { PageShell, SplitText } from '../components/fx/fx.jsx';
+import { spring } from '../lib/motion.js';
+
+// Chiffre qui compte jusqu'à sa valeur quand il entre à l'écran.
+function CountUp({ value, format = (v) => v }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true });
+  const mv = useMotionValue(0);
+  const text = useTransform(mv, (v) => format(Math.round(v)));
+  useEffect(() => {
+    if (!inView) return undefined;
+    const c = animate(mv, value, { duration: 1.4, ease: [0.22, 1, 0.36, 1] });
+    return () => c.stop();
+  }, [inView, value, mv]);
+  return <motion.strong ref={ref}>{text}</motion.strong>;
+}
 
 const statuses = ['PENDING', 'CONFIRMED', 'READY', 'DELIVERED', 'CANCELLED'];
 const emptyForm = {
@@ -79,26 +96,32 @@ export default function Admin() {
   }
 
   return (
-    <section className="page">
-      <div className="page-heading">
+    <PageShell className="page admin">
+      <header className="page-head">
         <span className="eyebrow">Espace administration</span>
-        <h1>Tableau de bord</h1>
-        <p>Gérez les stocks, les commandes et la carte.</p>
-      </div>
+        <SplitText as="h1" text="Tableau de *bord.*" />
+        <p className="page-lead">Gérez les stocks, les commandes et la carte.</p>
+      </header>
 
       {stats && (
         <div className="stats-grid">
-          <div className="stat-card"><strong>{stats.users}</strong><span>Clients</span></div>
-          <div className="stat-card"><strong>{stats.products}</strong><span>Produits</span></div>
-          <div className="stat-card"><strong>{stats.orders}</strong><span>Commandes</span></div>
-          <div className="stat-card"><strong>{formatPrice(stats.revenue)}</strong><span>Chiffre d’affaires</span></div>
+          <div className="stat-card"><span>Clients</span><CountUp value={stats.users} /></div>
+          <div className="stat-card"><span>Produits</span><CountUp value={stats.products} /></div>
+          <div className="stat-card"><span>Commandes</span><CountUp value={stats.orders} /></div>
+          <div className="stat-card stat-card--accent"><span>Chiffre d’affaires</span><CountUp value={stats.revenue} format={formatPrice} /></div>
         </div>
       )}
 
-      <div className="tabs">
-        <button type="button" className={`chip ${tab === 'products' ? 'is-active' : ''}`} onClick={() => setTab('products')}>Produits & stocks</button>
-        <button type="button" className={`chip ${tab === 'orders' ? 'is-active' : ''}`} onClick={() => setTab('orders')}>Commandes</button>
-      </div>
+      <LayoutGroup id="admin-tabs">
+        <div className="pills tabs">
+          {[['products', 'Produits & stocks'], ['orders', 'Commandes']].map(([key, label]) => (
+            <button key={key} type="button" className={`pill ${tab === key ? 'is-active' : ''}`} onClick={() => setTab(key)}>
+              {tab === key && <motion.span layoutId="pill-bg" className="pill-bg" transition={spring.ui} />}
+              <span className="pill-label">{label}</span>
+            </button>
+          ))}
+        </div>
+      </LayoutGroup>
 
       {message && <p className="form-success">{message}</p>}
       {error && <p className="form-error">{error}</p>}
@@ -113,7 +136,7 @@ export default function Admin() {
               <tbody>
                 {products.map((product) => (
                   <tr key={product.id}>
-                    <td>{product.name}</td>
+                    <td>{product.name}{product.stock === 0 && <span className="stock-pill">Rupture</span>}</td>
                     <td>{labels[product.format]}</td>
                     <td>{formatPrice(product.price)}</td>
                     <td>
@@ -126,8 +149,8 @@ export default function Admin() {
                       />
                     </td>
                     <td className="table-actions">
-                      <button type="button" className="btn btn-ghost btn-small" onClick={() => saveStock(product)}>Enregistrer</button>
-                      <button type="button" className="btn btn-small" onClick={() => toggleRupture(product)}>
+                      <button type="button" className="btn btn-dark btn-small" onClick={() => saveStock(product)}>Enregistrer</button>
+                      <button type="button" className="btn btn-outline btn-small" onClick={() => toggleRupture(product)}>
                         {product.stock === 0 ? 'Réapprovisionner' : 'Rupture de stock'}
                       </button>
                     </td>
@@ -156,7 +179,7 @@ export default function Admin() {
               <label>Stock<input required type="number" min="0" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} /></label>
               <label className="full">Description<textarea required value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
             </div>
-            <button type="submit" className="btn btn-primary">Ajouter</button>
+            <button type="submit" className="btn btn-dark">Ajouter à la carte</button>
           </form>
         </>
       )}
@@ -171,12 +194,12 @@ export default function Admin() {
               {orders.map((order) => (
                 <tr key={order.id}>
                   <td>#{order.id}</td>
-                  <td>{order.user.name}<small className="muted"> {order.user.email}</small></td>
+                  <td>{order.user.name}<small className="muted block">{order.user.email}</small></td>
                   <td>{formatDate(order.createdAt)}</td>
                   <td>{order.items.reduce((sum, i) => sum + i.quantity, 0)}</td>
                   <td>{formatPrice(order.total)}</td>
                   <td>
-                    <select value={order.status} onChange={(e) => setStatus(order, e.target.value)}>
+                    <select className={`status-select status-${order.status.toLowerCase()}`} value={order.status} onChange={(e) => setStatus(order, e.target.value)}>
                       {statuses.map((status) => <option key={status} value={status}>{labels[status]}</option>)}
                     </select>
                   </td>
@@ -186,6 +209,6 @@ export default function Admin() {
           </table>
         </div>
       )}
-    </section>
+    </PageShell>
   );
 }

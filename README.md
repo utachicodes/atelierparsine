@@ -1,4 +1,4 @@
-# AtelierParsine — boutique de choux & tiramisus
+# AtelierParsine · boutique de choux et tiramisus
 
 Application web fullstack pour la boulangerie **AtelierParsine** : vitrine chaleureuse, catalogue, animation « éclatée » des couches, comptes clients, panier par utilisateur, commandes, espace administrateur, et parcours « mot de passe oublié » pour la démonstration.
 
@@ -26,11 +26,12 @@ Application web fullstack pour la boulangerie **AtelierParsine** : vitrine chale
 
 ## 2. Fonctionnalités
 
-- **Accueil chaleureux** : premier écran de bienvenue, puis invitation à créer un compte / se connecter.
-- **Inscription & connexion** : mot de passe haché avec bcrypt, JWT signé conservé dans `localStorage`.
+- **Accueil** : écran d'ouverture, hero avec les photos de l'atelier, section où le défilement remplit un tiramisu couche par couche puis sépare les couches.
+- **Inscription & connexion** : mot de passe haché avec bcrypt, JWT signé conservé dans `localStorage`. Les deux comptes de démonstration sont affichés sur la page de connexion (un clic pour entrer).
 - **Autorisation** : rôles `CLIENT` et `ADMIN`, contrôlés côté serveur (`requireAdmin`) **et** côté front (`ProtectedRoute`).
 - **Catalogue** : 7 produits, filtres famille/format, badge **« Rupture de stock · Out of stock »** dès que `stock = 0`.
-- **Animation des tiramisus** : vue éclatée inspirée de la maquette fournie — les couches sont d'abord assemblées puis se séparent ; chaque disque est relié à son étiquette (français + anglais) par une ligne pointillée. Boutons « Éclater / Réassembler » et « Rejouer », survol qui met la couche en évidence.
+- **Animation des tiramisus** : la barquette transparente dessinée en SVG ; chaque ingrédient y est versé (poche à douille, filet, pluie d'éclats, boudoirs) et la couche monte. Les couches se séparent ensuite, chacune reliée à son étiquette (français + anglais).
+- **Atelier de montage** (`/atelier`) : on choisit parfum et format, puis on verse chaque couche dans l'ordre de la recette ; jauge en ml, récapitulatif et ajout au panier.
 - **Animation des choux** : boîte de 6 cliquable, coupe transversale et flèche vers la garniture (vanille / caramel beurre salé / chocolat), 2 de chaque.
 - **Panier par utilisateur** : ajout, quantités, retrait, total FCFA.
 - **Commande transactionnelle** : stock décrémenté atomiquement, prix et nom figés dans la commande.
@@ -39,17 +40,17 @@ Application web fullstack pour la boulangerie **AtelierParsine** : vitrine chale
 
 ### La carte (spécifications exactes)
 
-**380 ml — 2 000 FCFA**
+**380 ml : 2 000 FCFA**
 - **Oreo** : 3 boudoirs (1re couche) · filet de chocolat · brisures d'Oreo · chantilly mascarpone · 3 boudoirs (2e couche) · chantilly mascarpone · brisures d'Oreo sur les bords & Oreo entier au centre.
 - **Spéculoos** : même montage avec filet de crème Lotus Biscoff et spéculoos (brisures + biscuit entier au centre).
 - **Choco Crunch** : 3 boudoirs · feuilletine + chocolat au lait · chantilly mascarpone · 3 boudoirs · chantilly mascarpone · filet de chocolat.
 
-**200 ml — 1 200 FCFA**
+**200 ml : 1 200 FCFA**
 - **Oreo** : boudoir (base) · chocolat · brisures d'Oreo · chantilly mascarpone · chocolat & Oreo sur les bords.
 - **Spéculoos** : boudoir · crème Biscoff · brisures de spéculoos · chantilly · Biscoff & spéculoos sur les bords.
 - **Choco Crunch** : boudoir · feuilletine + lait · couche croustillante · chantilly · chocolat & crunch sur les bords.
 
-**Boîte de 6 choux — 2 000 FCFA** : 2 vanille (crème diplomate seule), 2 caramel beurre salé (crème diplomate + cœur au caramel), 2 chocolat (crème diplomate chocolat).
+**Boîte de 6 choux : 2 000 FCFA** : 2 vanille (crème diplomate seule), 2 caramel beurre salé (crème diplomate + cœur au caramel), 2 chocolat (crème diplomate chocolat).
 
 ---
 
@@ -61,11 +62,14 @@ AdjaProject/
 │   ├── src/
 │   │   ├── api.js, App.jsx, styles.css
 │   │   ├── context/            # AuthContext, CartContext
-│   │   ├── components/         # Navbar, ProductCard, ProductArt,
-│   │   │                       # ExplodedTiramisu, TiramisuAnimation,
-│   │   │                       # ChouxAnimation, ProtectedRoute
+│   │   ├── lib/                # motion, lenis, random, media
+│   │   ├── components/         # Navbar, Footer, ProductCard, ProductModal,
+│   │   │   │                   # ProductVisual, AuthLayout, ProtectedRoute
+│   │   │   ├── tiramisu/       # Tub (barquette, versement), layerKinds
+│   │   │   ├── choux/          # ChouxBox, ChouCut
+│   │   │   └── fx/             # SplitText, Reveal, Preloader, Cursor…
 │   │   └── pages/              # Welcome, Login, Register, Forgot/Reset,
-│   │                           # Catalogue, Cart, Orders, Admin
+│   │                           # Catalogue, Atelier, Cart, Orders, Admin
 │   ├── vercel.json
 │   └── .env.example
 ├── server/                     # Express (projet Vercel "atelierparisine-api")
@@ -93,8 +97,8 @@ AdjaProject/
 
 | Rôle | Email | Mot de passe |
 |---|---|---|
-| Cliente | `client@atelierparisine.fr` | `Client123!` |
-| Admin | `admin@atelierparisine.fr` | `Admin123!` |
+| Cliente | `client@atelierparsine.fr` | `Client123!` |
+| Admin | `admin@atelierparsine.fr` | `Admin123!` |
 
 ---
 
@@ -109,7 +113,7 @@ AdjaProject/
 7. Ajouter au panier → `/panier` → quantités → « Passer commande » → transaction Prisma + stock décrémenté.
 8. « Mes commandes » → statut de la commande.
 9. Se connecter en admin → `/admin` → stocks, rupture, statuts.
-10. **Bonus** : `/forgot-password` → `client@atelierparisine.fr` → lien affiché → nouveau mot de passe → reconnexion.
+10. **Bonus** : `/forgot-password` → `client@atelierparsine.fr` → lien affiché → nouveau mot de passe → reconnexion.
 
 ---
 
@@ -172,8 +176,8 @@ cd client && cp .env.example .env && npm install && npm run dev
 
 ## 9. Ajouter les photos plus tard
 
-Tant que `imageUrl` est `null`, l'application dessine le produit en CSS (`ProductArt.jsx`).
-Déposer les photos dans `client/public/images/`, puis renseigner `imageUrl` depuis l'admin ou le seed.
+Sans photo, l'application dessine le produit en SVG (`ProductVisual.jsx` : barquette ou boîte de choux).
+Déposer les photos dans `client/public/images/`, puis les associer au produit dans `client/src/lib/media.js`.
 
 ---
 

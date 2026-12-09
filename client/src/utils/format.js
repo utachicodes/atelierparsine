@@ -2,6 +2,9 @@
 export const formatPrice = (amount) =>
   `${new Intl.NumberFormat('fr-FR').format(amount)} FCFA`;
 
+// « Tiramisu Oreo, 380 ml » devient « Tiramisu Oreo ».
+export const productTitle = (name = '') => name.split(/,\s*(?=\d)/)[0];
+
 export const formatDate = (iso) =>
   new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
