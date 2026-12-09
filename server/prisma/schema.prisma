@@ -1,0 +1,114 @@
+// AtelierParsine - Schéma de la base de données MySQL
+// Prisma lit ce fichier et génère un client JavaScript typé.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// Un utilisateur est soit CLIENT (il commande), soit ADMIN (il gère la boutique).
+enum Role {
+  CLIENT
+  ADMIN
+}
+
+// Les deux familles de produits de la carte.
+enum Category {
+  TIRAMISU
+  CHOUX
+}
+
+// Les trois formats vendus.
+enum Format {
+  POT_200ML
+  POT_380ML
+  BOX_6
+}
+
+// Suivi d'une commande, du dépôt au quelques jours qui suivent.
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  READY
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id                  Int       @id @default(autoincrement())
+  name                String    @db.VarChar(100)
+  email               String    @unique @db.VarChar(150)
+  passwordHash        String    @db.VarChar(255)
+  role                Role      @default(CLIENT)
+  createdAt           DateTime  @default(now())
+
+  // Bonus "mot de passe oublié" : on stocke le HASH du jeton, jamais le jeton brut.
+  resetTokenHash      String?   @db.VarChar(64)
+  resetTokenExpiresAt DateTime?
+
+  cart    Cart?
+  orders  Order[]
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique @db.VarChar(120)
+  name        String   @db.VarChar(150)
+  category    Category
+  format      Format
+  price       Int      // prix en FCFA (entier, pas de virgule)
+  description String   @db.Text
+  imageUrl    String?  @db.VarChar(500)
+  stock       Int      @default(0) @db.Int
+  // Description des couches, sérialisée en JSON, utilisée par les animations.
+  layers      String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+}
+
+// Un panier par utilisateur (relation 1:1).
+model Cart {
+  id        Int        @id @default(autoincrement())
+  userId    Int        @unique
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+}
+
+model CartItem {
+  id        Int     @id @default(autoincrement())
+  cartId    Int
+  productId Int
+  quantity  Int     @default(1)
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  userId    Int
+  status    OrderStatus @default(PENDING)
+  total     Int         // total en FCFA au moment de la commande
+  createdAt DateTime    @default(now())
+  user      User        @relation(fields: [userId], references: [id])
+  items     OrderItem[]
+}
+
+model OrderItem {
+  id           Int     @id @default(autoincrement())
+  orderId      Int
+  productId    Int
+  quantity     Int
+  unitPrice    Int     // prix "photo" au moment de la commande
+  productName  String  @db.VarChar(150)
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product @relation(fields: [productId], references: [id])
+}

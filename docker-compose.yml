@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: atelierparisine-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: atelierparisine
+      MYSQL_DATABASE: atelierparisine
+      MYSQL_USER: atelier
+      MYSQL_PASSWORD: atelierparisine
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-patelierparisine"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql-data:
