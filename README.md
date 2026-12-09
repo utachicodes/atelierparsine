@@ -2,7 +2,7 @@
 
 Application web fullstack pour la boulangerie **AtelierParsine** : vitrine chaleureuse, catalogue, animation « éclatée » des couches, comptes clients, panier par utilisateur, commandes, espace administrateur, et parcours « mot de passe oublié » pour la démonstration.
 
-**🌐 Application en ligne : https://atelierparisine.utachi.website**  
+**🌐 Application en ligne : https://atelierparsine.utachi.website**  
 **📦 Dépôt GitHub : https://github.com/utachicodes/atelierparsine**
 
 > **Langue :** interface en français (détails des couches aussi en anglais) · **Prix :** FCFA · **Charte :** violet clair & blanc.
@@ -92,7 +92,7 @@ AdjaProject/
 
 - **Base Neon** : projet `atelierparisine`, base `neondb`, région `aws-us-west-2`.
 - **API** : https://atelierparsine-api.vercel.app
-- **Front** : https://atelierparisine.utachi.website
+- **Front** : https://atelierparsine.utachi.website
 - **Comptes de démonstration** (affichés sur la page de connexion) :
 
 | Rôle | Email | Mot de passe |
@@ -104,7 +104,7 @@ AdjaProject/
 
 ## 5. Démonstration (15 minutes)
 
-1. **https://atelierparisine.utachi.website** → accueil chaleureux → « Entrer dans l'atelier » → créer un compte / se connecter.
+1. **https://atelierparsine.utachi.website** → accueil chaleureux → « Entrer dans l'atelier » → créer un compte / se connecter.
 2. Connexion avec le compte client.
 3. Catalogue → filtrer « Tiramisu » puis « Pot 380 ml ».
 4. Ouvrir le Tiramisu Oreo 380 ml → les couches se séparent : 3 boudoirs, chocolat, Oreo, chantilly, 3 boudoirs, chantilly, Oreo entier. Cliquer « Réassembler », « Éclater », survoler une couche, « Rejouer ».
@@ -147,7 +147,7 @@ AdjaProject/
 1. **Neon** : création du projet PostgreSQL `atelierparisine`, puis `npx prisma migrate deploy` et `npm run seed`.
 2. **API Vercel** : projet `atelierparsine-api`, `rootDir: server`. `server/api/index.js` exporte l'app Express ; `server/vercel.json` réécrit toutes les routes vers cette fonction. Variables : `DATABASE_URL` (poolée), `DIRECT_URL`, `JWT_SECRET`, `CLIENT_URL`, `NODE_ENV`.
 3. **Front Vercel** : projet `atelierparsine`, `rootDir: client`, variable `VITE_API_URL=https://atelierparsine-api.vercel.app`. `client/vercel.json` réécrit les routes SPA vers `index.html`.
-4. **Domaine** : `atelierparisine.utachi.website` ajouté au projet front (certificat émis, DNS Vercel).
+4. **Domaine** : `atelierparsine.utachi.website` sur le projet front (certificat émis, DNS Vercel). L’ancienne adresse `atelierparisine.utachi.website` redirige (308) vers la nouvelle.
 
 Les deux projets Vercel sont reliés au dépôt GitHub (`rootDirectory` : `client` et `server`) : **chaque push sur `main` redéploie le front et l'API**. Les autres branches donnent des déploiements de prévisualisation.
 
