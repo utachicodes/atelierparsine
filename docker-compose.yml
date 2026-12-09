@@ -1,18 +1,18 @@
 services:
   postgres:
     image: postgres:16
-    container_name: atelierparisine-postgres
+    container_name: atelierparsine-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: atelierparisine
+      POSTGRES_DB: atelierparsine
       POSTGRES_USER: atelier
-      POSTGRES_PASSWORD: atelierparisine
+      POSTGRES_PASSWORD: atelierparsine
     ports:
       - "5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U atelier -d atelierparisine"]
+      test: ["CMD-SHELL", "pg_isready -U atelier -d atelierparsine"]
       interval: 5s
       timeout: 5s
       retries: 20

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import api from '../api.js';
 import { errorMessage } from '../utils/format.js';
+import AuthLayout, { Field } from '../components/AuthLayout.jsx';
 
 export default function ResetPassword() {
   const [params] = useSearchParams();
@@ -29,51 +30,23 @@ export default function ResetPassword() {
 
   if (!token) {
     return (
-      <section className="auth-page">
-        <div className="auth-card">
-          <h1>Lien invalide</h1>
-          <p className="auth-subtitle">Ce lien ne contient pas de jeton de réinitialisation.</p>
-          <div className="auth-links"><Link to="/forgot-password">Demander un nouveau lien</Link></div>
-        </div>
-      </section>
+      <AuthLayout eyebrow="Réinitialisation" title="Lien *invalide.*" subtitle="Ce lien ne contient pas de jeton de réinitialisation.">
+        <div className="auth-links"><Link to="/forgot-password">Demander un nouveau lien →</Link></div>
+      </AuthLayout>
     );
   }
 
   return (
-    <section className="auth-page">
-      <div className="auth-card">
-        <span className="eyebrow">Presque terminé</span>
-        <h1>Nouveau mot de passe</h1>
-        <p className="auth-subtitle">Choisissez un mot de passe d’au moins 8 caractères.</p>
-
-        <form onSubmit={handleSubmit} className="form">
-          <label>
-            Nouveau mot de passe
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
-          <label>
-            Confirmer
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-            />
-          </label>
-          {error && <p className="form-error">{error}</p>}
-          <button type="submit" className="btn btn-primary btn-full" disabled={busy}>
-            {busy ? 'Mise à jour…' : 'Enregistrer le nouveau mot de passe'}
-          </button>
-        </form>
-        <div className="auth-links"><Link to="/login">← Retour à la connexion</Link></div>
-      </div>
-    </section>
+    <AuthLayout eyebrow="Presque terminé" title="Nouveau *mot de passe.*" subtitle="Choisissez un mot de passe d’au moins 8 caractères.">
+      <form onSubmit={handleSubmit} className="form">
+        <Field label="Nouveau mot de passe" type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Field label="Confirmer" type="password" required minLength={8} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        {error && <p className="form-error">{error}</p>}
+        <button type="submit" className="btn btn-dark btn-full" disabled={busy}>
+          {busy ? 'Mise à jour…' : 'Enregistrer le nouveau mot de passe'}
+        </button>
+      </form>
+      <div className="auth-links"><Link to="/login">← Retour à la connexion</Link></div>
+    </AuthLayout>
   );
 }

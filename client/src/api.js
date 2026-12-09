@@ -12,4 +12,13 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Les libellés en base utilisent encore « — » : on les remplace par une virgule.
+const clean = (v) => {
+  if (typeof v === 'string') return v.replace(/\s+—\s+/g, ', ').replace(/—/g, ', ');
+  if (Array.isArray(v)) return v.map(clean);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)]));
+  return v;
+};
+api.interceptors.response.use((res) => ({ ...res, data: clean(res.data) }));
+
 export default api;

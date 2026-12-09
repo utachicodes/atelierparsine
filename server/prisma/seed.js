@@ -8,7 +8,7 @@ import { hashPassword } from '../src/utils/crypto.js';
 const products = [
   {
     slug: 'tiramisu-oreo-380',
-    name: 'Tiramisu Oreo — 380 ml',
+    name: 'Tiramisu Oreo, 380 ml',
     category: 'TIRAMISU',
     format: 'POT_380ML',
     price: 2000,
@@ -18,11 +18,11 @@ const products = [
       kind: 'tiramisu',
       intro: 'Le format 380 ml : deux étages de 3 boudoirs et un Oreo entier au centre.',
       steps: [
-        { label: '3 boudoirs — 1re couche', detail: '3 Boudoir Biscuits (first layer)', color: '#C9A46A' },
+        { label: '3 boudoirs, 1re couche', detail: '3 Boudoir Biscuits (first layer)', color: '#C9A46A' },
         { label: 'Filet de chocolat', detail: 'Chocolate Drizzle', color: '#5D4037' },
         { label: 'Brisures d’Oreo', detail: 'Crushed Oreo', color: '#3B3B42' },
         { label: 'Chantilly mascarpone', detail: 'Chantilly Mascarpone', color: '#FFF8E7' },
-        { label: '3 boudoirs — 2e couche', detail: '3 Boudoir Biscuits (second layer)', color: '#C9A46A' },
+        { label: '3 boudoirs, 2e couche', detail: '3 Boudoir Biscuits (second layer)', color: '#C9A46A' },
         { label: 'Chantilly mascarpone', detail: 'Chantilly Mascarpone (again)', color: '#FFF8E7' },
         { label: 'Brisures d’Oreo sur les bords & Oreo entier au centre', detail: 'Crushed Oreo on the edge & whole Oreo in the center', color: '#2E2E34' },
       ],
@@ -30,7 +30,7 @@ const products = [
   },
   {
     slug: 'tiramisu-speculos-380',
-    name: 'Tiramisu Spéculoos — 380 ml',
+    name: 'Tiramisu Spéculoos, 380 ml',
     category: 'TIRAMISU',
     format: 'POT_380ML',
     price: 2000,
@@ -40,11 +40,11 @@ const products = [
       kind: 'tiramisu',
       intro: 'Même montage que l’Oreo, avec la crème Lotus Biscoff à la place du chocolat.',
       steps: [
-        { label: '3 boudoirs — 1re couche', detail: '3 Boudoir Biscuits (first layer)', color: '#C9A46A' },
+        { label: '3 boudoirs, 1re couche', detail: '3 Boudoir Biscuits (first layer)', color: '#C9A46A' },
         { label: 'Filet de crème Biscoff Lotus', detail: 'Biscoff Lotus Cream Drizzle', color: '#C68B45' },
         { label: 'Brisures de spéculoos', detail: 'Crushed Speculoos Biscuit', color: '#8D5A2B' },
         { label: 'Chantilly mascarpone', detail: 'Chantilly Mascarpone', color: '#FFF8E7' },
-        { label: '3 boudoirs — 2e couche', detail: '3 Boudoir Biscuits (second layer)', color: '#C9A46A' },
+        { label: '3 boudoirs, 2e couche', detail: '3 Boudoir Biscuits (second layer)', color: '#C9A46A' },
         { label: 'Chantilly mascarpone', detail: 'Chantilly Mascarpone (again)', color: '#FFF8E7' },
         { label: 'Brisures de spéculoos sur les bords & spéculoos entier au centre', detail: 'Crushed Speculoos on the edge & whole Speculoos Biscuit in the center', color: '#7A4A22' },
       ],
@@ -52,7 +52,7 @@ const products = [
   },
   {
     slug: 'tiramisu-choco-crunch-380',
-    name: 'Tiramisu Choco Crunch — 380 ml',
+    name: 'Tiramisu Choco Crunch, 380 ml',
     category: 'TIRAMISU',
     format: 'POT_380ML',
     price: 2000,
@@ -62,10 +62,10 @@ const products = [
       kind: 'tiramisu',
       intro: 'La version croustillante : feuilletine + chocolat au lait entre les boudoirs.',
       steps: [
-        { label: '3 boudoirs — 1re couche', detail: '3 Boudoir Biscuits (first layer)', color: '#C9A46A' },
+        { label: '3 boudoirs, 1re couche', detail: '3 Boudoir Biscuits (first layer)', color: '#C9A46A' },
         { label: 'Feuilletine & chocolat au lait', detail: 'Feuilletine + Milk Chocolate Mix', color: '#A9743F' },
         { label: 'Chantilly mascarpone', detail: 'Chantilly Mascarpone', color: '#FFF8E7' },
-        { label: '3 boudoirs — 2e couche', detail: '3 Boudoir Biscuits (second layer)', color: '#C9A46A' },
+        { label: '3 boudoirs, 2e couche', detail: '3 Boudoir Biscuits (second layer)', color: '#C9A46A' },
         { label: 'Chantilly mascarpone', detail: 'Chantilly Mascarpone (again)', color: '#FFF8E7' },
         { label: 'Filet de chocolat', detail: 'Chocolate Drizzle', color: '#5D4037' },
       ],
@@ -73,7 +73,7 @@ const products = [
   },
   {
     slug: 'tiramisu-oreo-200',
-    name: 'Tiramisu Oreo — 200 ml',
+    name: 'Tiramisu Oreo, 200 ml',
     category: 'TIRAMISU',
     format: 'POT_200ML',
     price: 1200,
@@ -84,7 +84,7 @@ const products = [
       intro: 'Le format 200 ml : une base de boudoir et une seule couche de chantilly.',
       note: '200 ml : Boudoir Biscuits (base layer).',
       steps: [
-        { label: 'Boudoirs — couche de base', detail: 'Boudoir Biscuits (base layer)', color: '#C9A46A' },
+        { label: 'Boudoirs, couche de base', detail: 'Boudoir Biscuits (base layer)', color: '#C9A46A' },
         { label: 'Filet de chocolat', detail: 'Chocolate Drizzle', color: '#5D4037' },
         { label: 'Brisures d’Oreo', detail: 'Crushed Oreo', color: '#3B3B42' },
         { label: 'Chantilly mascarpone', detail: 'Chantilly Mascarpone', color: '#FFF8E7' },
@@ -94,7 +94,7 @@ const products = [
   },
   {
     slug: 'tiramisu-speculos-200',
-    name: 'Tiramisu Spéculoos — 200 ml',
+    name: 'Tiramisu Spéculoos, 200 ml',
     category: 'TIRAMISU',
     format: 'POT_200ML',
     price: 1200,
@@ -105,7 +105,7 @@ const products = [
       intro: 'Le 200 ml spéculoos reprend la structure du 380 ml avec une seule base de boudoir.',
       note: '200 ml : Boudoir Biscuits (base layer).',
       steps: [
-        { label: 'Boudoirs — couche de base', detail: 'Boudoir Biscuits (base layer)', color: '#C9A46A' },
+        { label: 'Boudoirs, couche de base', detail: 'Boudoir Biscuits (base layer)', color: '#C9A46A' },
         { label: 'Filet de crème Biscoff Lotus', detail: 'Biscoff Lotus Cream Drizzle', color: '#C68B45' },
         { label: 'Brisures de spéculoos', detail: 'Crushed Speculoos Biscuit', color: '#8D5A2B' },
         { label: 'Chantilly mascarpone', detail: 'Chantilly Mascarpone', color: '#FFF8E7' },
@@ -115,7 +115,7 @@ const products = [
   },
   {
     slug: 'tiramisu-choco-crunch-200',
-    name: 'Tiramisu Choco Crunch — 200 ml',
+    name: 'Tiramisu Choco Crunch, 200 ml',
     category: 'TIRAMISU',
     format: 'POT_200ML',
     price: 1200,
@@ -126,7 +126,7 @@ const products = [
       intro: 'Le 200 ml choco crunch garde la feuilletine et ajoute une couche croustillante.',
       note: '200 ml : Boudoir Biscuits (base layer).',
       steps: [
-        { label: 'Boudoirs — couche de base', detail: 'Boudoir Biscuits (base layer)', color: '#C9A46A' },
+        { label: 'Boudoirs, couche de base', detail: 'Boudoir Biscuits (base layer)', color: '#C9A46A' },
         { label: 'Feuilletine & chocolat au lait', detail: 'Feuilletine + Milk Chocolate', color: '#A9743F' },
         { label: 'Couche croustillante', detail: 'Crushed Crunch Layer', color: '#8B5E34' },
         { label: 'Chantilly mascarpone', detail: 'Chantilly Mascarpone', color: '#FFF8E7' },
@@ -169,8 +169,8 @@ async function main() {
   const clientHash = await hashPassword('Client123!');
 
   for (const [email, name, role, passwordHash] of [
-    ['admin@atelierparisine.fr', 'Administratrice AtelierParsine', 'ADMIN', adminHash],
-    ['client@atelierparisine.fr', 'Cliente démo', 'CLIENT', clientHash],
+    ['admin@atelierparsine.fr', 'Administratrice AtelierParsine', 'ADMIN', adminHash],
+    ['client@atelierparsine.fr', 'Cliente démo', 'CLIENT', clientHash],
   ]) {
     await prisma.user.upsert({
       where: { email },
