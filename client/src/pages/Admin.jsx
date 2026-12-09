@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
 import { LayoutGroup, animate, motion, useInView, useMotionValue, useTransform } from 'motion/react';
 import api from '../api.js';
 import { formatDate, formatPrice, labels, errorMessage } from '../utils/format.js';
 import { PageShell, SplitText } from '../components/fx/fx.jsx';
 import { spring } from '../lib/motion.js';
+import { productPhoto } from '../lib/media.js';
+import ProductEditor from '../components/admin/ProductEditor.jsx';
+import { ProductVisualMini } from '../components/admin/ProductThumb.jsx';
 
 // Chiffre qui compte jusqu'à sa valeur quand il entre à l'écran.
 function CountUp({ value, format = (v) => v }) {
@@ -20,10 +24,6 @@ function CountUp({ value, format = (v) => v }) {
 }
 
 const statuses = ['PENDING', 'CONFIRMED', 'READY', 'DELIVERED', 'CANCELLED'];
-const emptyForm = {
-  name: '', slug: '', category: 'TIRAMISU', format: 'POT_380ML',
-  price: 2000, stock: 10, description: '',
-};
 
 export default function Admin() {
   const [stats, setStats] = useState(null);
@@ -31,14 +31,14 @@ export default function Admin() {
   const [orders, setOrders] = useState([]);
   const [stocks, setStocks] = useState({});
   const [tab, setTab] = useState('products');
-  const [form, setForm] = useState(emptyForm);
+  const [editing, setEditing] = useState(null); // null | 'new' | produit
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   async function load() {
     const [statsRes, productsRes, ordersRes] = await Promise.all([
       api.get('/admin/stats'),
-      api.get('/products'),
+      api.get('/admin/products'),
       api.get('/admin/orders'),
     ]);
     setStats(statsRes.data);
@@ -55,8 +55,9 @@ export default function Admin() {
       setError('');
       const stock = Number(stocks[product.id] ?? product.stock);
       const { data } = await api.patch(`/admin/products/${product.id}`, { stock });
-      setProducts((list) => list.map((p) => (p.id === product.id ? data : p)));
-      setMessage(`Stock de « ${product.name} » mis à jour.`);
+      setProducts((list) => list.map((p) => (p.id === product.id ? { ...p, ...data } : p)));
+      setStocks(({ [product.id]: _, ...rest }) => rest);
+      flash(`Stock de « ${product.name} » : ${stock}.`);
     } catch (err) {
       setError(errorMessage(err));
     }
@@ -67,7 +68,8 @@ export default function Admin() {
       const { data } = await api.patch(`/admin/products/${product.id}`, {
         stock: product.stock === 0 ? 10 : 0,
       });
-      setProducts((list) => list.map((p) => (p.id === product.id ? data : p)));
+      setProducts((list) => list.map((p) => (p.id === product.id ? { ...p, ...data } : p)));
+      setStocks(({ [product.id]: _, ...rest }) => rest);
     } catch (err) {
       setError(errorMessage(err));
     }
@@ -82,25 +84,51 @@ export default function Admin() {
     }
   }
 
-  async function createProduct(event) {
-    event.preventDefault();
+  function flash(text) {
+    setError('');
+    setMessage(text);
+    clearTimeout(flash.t);
+    flash.t = setTimeout(() => setMessage(''), 4000);
+  }
+
+  function onSaved(saved, created) {
+    setProducts((list) => (created
+      ? [...list, { ...saved, orderCount: 0 }]
+      : list.map((p) => (p.id === saved.id ? { ...p, ...saved } : p))));
+    setEditing(null);
+    flash(created ? `« ${saved.name} » ajouté à la carte.` : `« ${saved.name} » enregistré.`);
+    if (created) api.get('/admin/stats').then(({ data }) => setStats(data)).catch(() => {});
+  }
+
+  function onRemoved(product, result) {
+    setProducts((list) => (result.archived
+      ? list.map((p) => (p.id === product.id ? { ...p, ...result.product } : p))
+      : list.filter((p) => p.id !== product.id)));
+    setEditing(null);
+    flash(result.archived ? `« ${product.name} » retiré de la carte (archivé).` : `« ${product.name} » supprimé.`);
+    api.get('/admin/stats').then(({ data }) => setStats(data)).catch(() => {});
+  }
+
+  async function restore(product) {
     try {
-      setError('');
-      await api.post('/admin/products', { ...form, price: Number(form.price), stock: Number(form.stock) });
-      setForm(emptyForm);
-      setMessage('Produit ajouté à la carte.');
-      await load();
+      const { data } = await api.patch(`/admin/products/${product.id}`, { archived: false });
+      setProducts((list) => list.map((p) => (p.id === product.id ? { ...p, ...data } : p)));
+      flash(`« ${product.name} » est de nouveau à la carte. Pensez à remettre du stock.`);
+      api.get('/admin/stats').then(({ data: st }) => setStats(st)).catch(() => {});
     } catch (err) {
       setError(errorMessage(err));
     }
   }
+
+  const live = products.filter((p) => !p.archived);
+  const archived = products.filter((p) => p.archived);
 
   return (
     <PageShell className="page admin">
       <header className="page-head">
         <span className="eyebrow">Espace administration</span>
         <SplitText as="h1" text="Tableau de *bord.*" />
-        <p className="page-lead">Gérez les stocks, les commandes et la carte.</p>
+        <p className="page-lead">Produits, photos, stocks et commandes.</p>
       </header>
 
       {stats && (
@@ -128,31 +156,53 @@ export default function Admin() {
 
       {tab === 'products' && (
         <>
+          <div className="admin-toolbar">
+            <p className="muted">{live.length} produit(s) à la carte. Cliquez sur « Modifier » pour changer la photo, le nom, le prix ou supprimer.</p>
+            <button type="button" className="btn btn-dark" onClick={() => setEditing('new')}>+ Ajouter un produit</button>
+          </div>
+
           <div className="admin-table-wrap">
             <table className="admin-table">
               <thead>
-                <tr><th>Produit</th><th>Format</th><th>Prix</th><th>Stock</th><th>Actions</th></tr>
+                <tr><th>Produit</th><th>Format</th><th>Prix</th><th>Stock</th><th><span className="sr-only">Actions</span></th></tr>
               </thead>
               <tbody>
-                {products.map((product) => (
+                {live.map((product) => (
                   <tr key={product.id}>
-                    <td>{product.name}{product.stock === 0 && <span className="stock-pill">Rupture</span>}</td>
+                    <td>
+                      <div className="product-cell">
+                        <ProductVisualMini product={product} photo={productPhoto(product)} />
+                        <span>
+                          {product.name}
+                          {product.stock === 0 && <span className="stock-pill">Rupture</span>}
+                        </span>
+                      </div>
+                    </td>
                     <td>{labels[product.format]}</td>
                     <td>{formatPrice(product.price)}</td>
                     <td>
-                      <input
-                        type="number"
-                        min="0"
-                        className="stock-input"
-                        value={stocks[product.id] ?? product.stock}
-                        onChange={(e) => setStocks({ ...stocks, [product.id]: e.target.value })}
-                      />
+                      <div className="stock-cell">
+                        <input
+                          type="number"
+                          min="0"
+                          className="stock-input"
+                          aria-label={`Stock de ${product.name}`}
+                          value={stocks[product.id] ?? product.stock}
+                          onChange={(e) => setStocks({ ...stocks, [product.id]: e.target.value })}
+                          onKeyDown={(e) => e.key === 'Enter' && saveStock(product)}
+                        />
+                        {stocks[product.id] !== undefined && Number(stocks[product.id]) !== product.stock && (
+                          <button type="button" className="btn btn-dark btn-small" onClick={() => saveStock(product)}>OK</button>
+                        )}
+                      </div>
                     </td>
-                    <td className="table-actions">
-                      <button type="button" className="btn btn-dark btn-small" onClick={() => saveStock(product)}>Enregistrer</button>
-                      <button type="button" className="btn btn-outline btn-small" onClick={() => toggleRupture(product)}>
-                        {product.stock === 0 ? 'Réapprovisionner' : 'Rupture de stock'}
-                      </button>
+                    <td>
+                      <div className="table-actions">
+                        <button type="button" className="btn btn-outline btn-small" onClick={() => toggleRupture(product)}>
+                          {product.stock === 0 ? 'Remettre 10 en stock' : 'Mettre en rupture'}
+                        </button>
+                        <button type="button" className="btn btn-dark btn-small" onClick={() => setEditing(product)}>Modifier</button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -160,27 +210,35 @@ export default function Admin() {
             </table>
           </div>
 
-          <form onSubmit={createProduct} className="admin-form">
-            <h2>Ajouter un produit</h2>
-            <div className="form-grid">
-              <label>Nom<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-              <label>Slug<input required pattern="[a-z0-9-]+" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="tiramisu-oreo-380" /></label>
-              <label>Catégorie
-                <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-                  <option value="TIRAMISU">Tiramisu</option><option value="CHOUX">Choux à la crème</option>
-                </select>
-              </label>
-              <label>Format
-                <select value={form.format} onChange={(e) => setForm({ ...form, format: e.target.value })}>
-                  <option value="POT_200ML">Pot 200 ml</option><option value="POT_380ML">Pot 380 ml</option><option value="BOX_6">Boîte de 6</option>
-                </select>
-              </label>
-              <label>Prix (FCFA)<input required type="number" min="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></label>
-              <label>Stock<input required type="number" min="0" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} /></label>
-              <label className="full">Description<textarea required value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
-            </div>
-            <button type="submit" className="btn btn-dark">Ajouter à la carte</button>
-          </form>
+          {archived.length > 0 && (
+            <section className="admin-archived">
+              <h2>Retirés de la carte</h2>
+              <p className="muted">Ces produits ne sont plus visibles par les clients mais restent dans l’historique des commandes.</p>
+              <ul>
+                {archived.map((product) => (
+                  <li key={product.id}>
+                    <div className="product-cell">
+                      <ProductVisualMini product={product} photo={productPhoto(product)} />
+                      <span>{product.name}<small className="muted block">{labels[product.format]} · {formatPrice(product.price)}</small></span>
+                    </div>
+                    <button type="button" className="btn btn-outline btn-small" onClick={() => restore(product)}>Remettre à la carte</button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <AnimatePresence>
+            {editing && (
+              <ProductEditor
+                key={editing === 'new' ? 'new' : editing.id}
+                product={editing === 'new' ? null : editing}
+                onClose={() => setEditing(null)}
+                onSaved={onSaved}
+                onRemoved={onRemoved}
+              />
+            )}
+          </AnimatePresence>
         </>
       )}
 

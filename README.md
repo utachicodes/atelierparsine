@@ -35,7 +35,7 @@ Application web fullstack pour la boulangerie **AtelierParsine** : vitrine chale
 - **Animation des choux** : boîte de 6 cliquable, coupe transversale et flèche vers la garniture (vanille / caramel beurre salé / chocolat), 2 de chaque.
 - **Panier par utilisateur** : ajout, quantités, retrait, total FCFA.
 - **Commande transactionnelle** : stock décrémenté atomiquement, prix et nom figés dans la commande.
-- **Espace admin** : compteurs, stocks, rupture/réappro, ajout de produit, statuts de commandes.
+- **Espace admin** : compteurs, statuts de commandes, et gestion complète de la carte : ajouter, modifier (nom, description, catégorie, format, prix, stock), changer ou retirer la photo (glisser-déposer, réduite dans le navigateur puis stockée en base), supprimer. Un produit déjà commandé n'est pas effacé mais archivé (retiré de la carte, gardé dans l'historique) et peut être remis en vente.
 - **Bonus** : lien de reset valable 15 min, affiché dans l'UI et la console (mode démo).
 
 ### La carte (spécifications exactes)
@@ -178,8 +178,7 @@ cd client && cp .env.example .env && npm install && npm run dev
 
 ## 9. Ajouter les photos plus tard
 
-Sans photo, l'application dessine le produit en SVG (`ProductVisual.jsx` : barquette ou boîte de choux).
-Déposer les photos dans `client/public/images/`, puis les associer au produit dans `client/src/lib/media.js`.
+Depuis l'admin : **Modifier** → **Choisir une photo** (ou glisser l'image). La photo est réduite à 1600 px, stockée en base (`ProductImage`) et servie par `GET /api/images/:id`. **Retirer la photo** : le produit est de nouveau dessiné en SVG (`ProductVisual.jsx`).
 
 ---
 

@@ -240,12 +240,13 @@ Liste des lignes, boutons + / −, retrait, total. À 0, la ligne est supprimée
 ### `pages/Orders.jsx`
 `GET /orders` au montage, badge de statut coloré (`status-${statut.toLowerCase()}` en CSS).
 
-### `pages/Admin.jsx`
-- `Promise.all` charge stats + produits + commandes.
-- `saveStock` : `PATCH /admin/products/:id`, puis on remplace la ligne dans le state local (`setProducts(list => list.map(...))`) pour refléter le changement sans recharger la page.
-- `toggleRupture` : passe le stock à 0 ou à 10, parfait pour la démo du badge.
+### `pages/Admin.jsx` et `components/admin/ProductEditor.jsx`
+- `Promise.all` charge stats + produits (`GET /admin/products`, archivés compris, avec `orderCount`) + commandes.
+- Stock modifiable directement dans le tableau (Entrée ou « OK »), bouton rupture / remise en stock.
+- « Modifier » ou « Ajouter un produit » ouvre `ProductEditor`, un panneau latéral : photo, nom, description, catégorie, format, prix, stock.
+- Photo : `compressImage` redessine l'image dans un `canvas` (1600 px max, JPEG) avant l'envoi ; `PUT /admin/products/:id/image` reçoit une data URL, la stocke dans `ProductImage` et met `imageUrl = /api/images/:id?v=…` (le `?v=` change à chaque envoi, le cache du navigateur est donc toujours à jour).
+- Suppression en deux temps (bouton puis confirmation). `DELETE /admin/products/:id` : jamais commandé → supprimé ; déjà commandé → `archived = true`, stock 0, retiré des paniers. Les routes publiques, le panier et la commande ignorent les produits archivés.
 - `setStatus` : `PATCH /admin/orders/:id/status`.
-- Formulaire d'ajout : `price` et `stock` sont convertis avec `Number()` car un `<input>` renvoie une chaîne.
 
 ### `styles.css`
 - Variables en haut : palette tirée du logo (`--wine` bordeaux, `--paper` crème, `--ink`), polices `--serif` (Cormorant Garamond) et `--sans` (Manrope).

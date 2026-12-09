@@ -59,7 +59,7 @@ cartRouter.post('/items', validate(z.object({
     const { productId, quantity } = req.body;
     const product = await prisma.product.findUnique({ where: { id: productId } });
 
-    if (!product) return res.status(404).json({ error: 'Produit introuvable.' });
+    if (!product || product.archived) return res.status(404).json({ error: 'Ce produit n’est plus à la carte.' });
     if (product.stock === 0) return res.status(409).json({ error: 'Rupture de stock.' });
     if (quantity > product.stock) {
       return res.status(409).json({ error: `Stock insuffisant (${product.stock} disponibles).` });
