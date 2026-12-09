@@ -1,0 +1,30 @@
+# Blueprint Render : API Node + Prisma/MySQL externe.
+# Le front est prévu sur Vercel (voir client/vercel.json). Alternative Render en bas.
+services:
+  - type: web
+    name: atelierparisine-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install && npx prisma generate
+    startCommand: npx prisma migrate deploy && npm start
+    healthCheckPath: /api/products
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        value: https://atelierparisine.vercel.app
+      - key: NODE_ENV
+        value: production
+
+# Alternative si vous préférez héberger aussi le front sur Render :
+# - type: static
+#   name: atelierparisine-client
+#   rootDir: client
+#   buildCommand: npm install && npm run build
+#   staticPublishPath: dist
+#   envVars:
+#     - key: VITE_API_URL
+#       value: https://atelierparisine-api.onrender.com
