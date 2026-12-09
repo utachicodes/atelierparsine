@@ -147,7 +147,7 @@ AdjaProject/
 1. **Neon** : création du projet PostgreSQL `atelierparsine`, puis `npx prisma migrate deploy` et `npm run seed`.
 2. **API Vercel** : projet `atelierparsine-api`, `rootDir: server`. `server/api/index.js` exporte l'app Express ; `server/vercel.json` réécrit toutes les routes vers cette fonction. Variables : `DATABASE_URL` (poolée), `DIRECT_URL`, `JWT_SECRET`, `CLIENT_URL`, `NODE_ENV`.
 3. **Front Vercel** : projet `atelierparsine`, `rootDir: client`, variable `VITE_API_URL=https://atelierparsine-api.vercel.app`. `client/vercel.json` réécrit les routes SPA vers `index.html`.
-4. **Domaine** : `atelierparsine.utachi.website` sur le projet front (certificat émis, DNS Vercel). L’ancienne adresse `atelierparisine.utachi.website` redirige (308) vers la nouvelle.
+4. **Domaine** : `atelierparsine.utachi.website` sur le projet front (certificat émis, DNS Vercel).
 
 Les deux projets Vercel sont reliés au dépôt GitHub (`rootDirectory` : `client` et `server`) : **chaque push sur `main` redéploie le front et l'API**. Les autres branches donnent des déploiements de prévisualisation.
 
