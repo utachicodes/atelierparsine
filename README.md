@@ -58,7 +58,7 @@ Application web fullstack pour la boulangerie **AtelierParsine** : vitrine chale
 
 ```
 AdjaProject/
-├── client/                     # React + Vite (projet Vercel "atelierparisine")
+├── client/                     # React + Vite (projet Vercel "atelierparsine")
 │   ├── src/
 │   │   ├── api.js, App.jsx, styles.css
 │   │   ├── context/            # AuthContext, CartContext
@@ -72,7 +72,7 @@ AdjaProject/
 │   │                           # Catalogue, Atelier, Cart, Orders, Admin
 │   ├── vercel.json
 │   └── .env.example
-├── server/                     # Express (projet Vercel "atelierparisine-api")
+├── server/                     # Express (projet Vercel "atelierparsine-api")
 │   ├── api/index.js            # Fonction serverless = app Express
 │   ├── vercel.json
 │   ├── prisma/
@@ -91,7 +91,7 @@ AdjaProject/
 ## 4. Données de production
 
 - **Base Neon** : projet `atelierparisine`, base `neondb`, région `aws-us-west-2`.
-- **API** : https://atelierparisine-api.vercel.app
+- **API** : https://atelierparsine-api.vercel.app
 - **Front** : https://atelierparisine.utachi.website
 - **Comptes de démonstration** (affichés sur la page de connexion) :
 
@@ -145,8 +145,8 @@ AdjaProject/
 ## 7. Déploiement (ce qui a été fait)
 
 1. **Neon** : création du projet PostgreSQL `atelierparisine`, puis `npx prisma migrate deploy` et `npm run seed`.
-2. **API Vercel** : projet `atelierparisine-api`, `rootDir: server`. `server/api/index.js` exporte l'app Express ; `server/vercel.json` réécrit toutes les routes vers cette fonction. Variables : `DATABASE_URL` (poolée), `DIRECT_URL`, `JWT_SECRET`, `CLIENT_URL`, `NODE_ENV`.
-3. **Front Vercel** : projet `atelierparisine`, `rootDir: client`, variable `VITE_API_URL=https://atelierparisine-api.vercel.app`. `client/vercel.json` réécrit les routes SPA vers `index.html`.
+2. **API Vercel** : projet `atelierparsine-api`, `rootDir: server`. `server/api/index.js` exporte l'app Express ; `server/vercel.json` réécrit toutes les routes vers cette fonction. Variables : `DATABASE_URL` (poolée), `DIRECT_URL`, `JWT_SECRET`, `CLIENT_URL`, `NODE_ENV`.
+3. **Front Vercel** : projet `atelierparsine`, `rootDir: client`, variable `VITE_API_URL=https://atelierparsine-api.vercel.app`. `client/vercel.json` réécrit les routes SPA vers `index.html`.
 4. **Domaine** : `atelierparisine.utachi.website` ajouté au projet front (certificat émis, DNS Vercel).
 
 Les deux projets Vercel sont reliés au dépôt GitHub (`rootDirectory` : `client` et `server`) : **chaque push sur `main` redéploie le front et l'API**. Les autres branches donnent des déploiements de prévisualisation.
@@ -154,8 +154,8 @@ Les deux projets Vercel sont reliés au dépôt GitHub (`rootDirectory` : `clien
 Redéploiement manuel, depuis la racine du dépôt si besoin :
 
 ```bash
-vercel deploy --prod --yes --project atelierparisine-api
-vercel deploy --prod --yes --project atelierparisine
+vercel deploy --prod --yes --project atelierparsine-api
+vercel deploy --prod --yes --project atelierparsine
 ```
 
 ---
