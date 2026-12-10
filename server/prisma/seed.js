@@ -182,8 +182,11 @@ async function main() {
   // Upsert = "insère ou mets à jour" : on peut relancer `npm run seed` sans doublons.
   // Photos de l'atelier fournies avec le site (modifiables ensuite depuis l'admin).
   const photoFor = (slug) => {
-    if (slug.includes('oreo')) return '/images/styled-oreo.jpg';
-    if (slug.includes('speculos')) return '/images/styled-speculoos.jpg';
+    // 380 ml : photos mises en scène ; 200 ml : barquettes prises en main.
+    const small = slug.endsWith('-200');
+    if (slug.includes('oreo')) return small ? '/images/oreo.jpg' : '/images/styled-oreo.jpg';
+    if (slug.includes('speculos')) return small ? '/images/speculoos.jpg' : '/images/styled-speculoos.jpg';
+    if (slug.startsWith('choux')) return '/images/choux.jpg';
     return null;
   };
 

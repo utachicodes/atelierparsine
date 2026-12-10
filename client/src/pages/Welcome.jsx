@@ -7,7 +7,6 @@ import {
 } from '../components/fx/fx.jsx';
 import { useIntro } from '../components/fx/Preloader.jsx';
 import Tub, { LiveTub } from '../components/tiramisu/Tub.jsx';
-import { ChouxBox, ChouCut, expandChoux } from '../components/choux/Choux.jsx';
 import { heroPhotos } from '../lib/media.js';
 import { ease } from '../lib/motion.js';
 
@@ -153,31 +152,32 @@ function LayersScroll() {
   );
 }
 
-// ------------------------------------------------------------- Deux photos
+// ---------------------------------------------------------- Les produits
+const SHOWCASE = [
+  { photo: heroPhotos.styledSpeculos, alt: 'Tiramisu Spéculoos', title: 'Tiramisu Spéculoos', info: 'Crème Lotus Biscoff, brisures, biscuit entier', price: '200 ml · 1 200 FCFA / 380 ml · 2 000 FCFA' },
+  { photo: heroPhotos.styledOreo, alt: 'Tiramisu Oreo', title: 'Tiramisu Oreo', info: 'Filet de chocolat, éclats d’Oreo, Oreo entier', price: '200 ml · 1 200 FCFA / 380 ml · 2 000 FCFA' },
+  { photo: heroPhotos.choux, alt: 'Boîte de 6 choux à la crème', title: 'Choux à la crème', info: 'Vanille, caramel beurre salé, chocolat', price: 'Boîte de 6 · 2 000 FCFA' },
+];
+
 function Duo() {
   return (
     <section className="duo">
       <div className="duo-head">
-        <span className="eyebrow">Le format signature</span>
-        <SplitText as="h2" text="Deux parfums en *380 ml.*" onView />
+        <span className="eyebrow">La carte</span>
+        <SplitText as="h2" text="Deux tiramisus, *une boîte de choux.*" onView />
       </div>
       <div className="duo-grid">
-        <Link to="/catalogue" className="duo-card" data-cursor="Voir">
-          <ParallaxImage src={heroPhotos.styledSpeculos} alt="Tiramisu spéculoos" amount={10} />
-          <div className="duo-caption">
-            <span>01</span>
-            <strong>Spéculoos</strong>
-            <small>Crème Lotus Biscoff · brisures · biscuit entier</small>
-          </div>
-        </Link>
-        <Link to="/catalogue" className="duo-card duo-card--offset" data-cursor="Voir">
-          <ParallaxImage src={heroPhotos.styledOreo} alt="Tiramisu Oreo" amount={10} delay={0.1} />
-          <div className="duo-caption">
-            <span>02</span>
-            <strong>Oreo</strong>
-            <small>Filet de chocolat · éclats d’Oreo · Oreo entier</small>
-          </div>
-        </Link>
+        {SHOWCASE.map((item, i) => (
+          <Link key={item.title} to="/catalogue" className={`duo-card ${i === 1 ? 'duo-card--offset' : ''}`} data-cursor="Voir">
+            <ParallaxImage src={item.photo} alt={item.alt} amount={10} delay={i * 0.1} />
+            <div className="duo-caption">
+              <span>0{i + 1}</span>
+              <strong>{item.title}</strong>
+              <small>{item.info}</small>
+              <small className="duo-price">{item.price}</small>
+            </div>
+          </Link>
+        ))}
       </div>
     </section>
   );
@@ -208,33 +208,30 @@ function BuilderTeaser() {
 
 // ------------------------------------------------------------------ Choux
 function ChouxSection() {
-  const [selected, setSelected] = useState(2);
-  const choux = expandChoux(CHOUX);
-  const chosen = choux[selected];
-
   return (
     <section className="choux-section">
       <div className="choux-copy">
         <span className="eyebrow">Boîte de 6 · 2 000 FCFA</span>
         <SplitText as="h2" text="Six choux, *trois cœurs.*" onView />
         <Reveal delay={0.15}>
-          <p>Vanille, caramel beurre salé avec son cœur coulant, chocolat. Touchez un chou pour l’ouvrir.</p>
+          <p>Deux choux de chaque parfum, saupoudrés de sucre glace.</p>
         </Reveal>
-        <motion.div
-          key={selected}
-          className="choux-caption"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: ease.out, delay: 0.2 }}
-        >
-          <strong>{chosen.label}</strong>
-          <small>{chosen.detail}</small>
-        </motion.div>
+        <ul className="choux-flavours">
+          {CHOUX.map((f, i) => (
+            <Reveal as="li" key={f.label} delay={0.2 + i * 0.08}>
+              <span className="choux-dot" style={{ background: f.color }} />
+              <span>
+                <strong>{f.label}</strong>
+                <small>{f.detail}</small>
+              </span>
+            </Reveal>
+          ))}
+        </ul>
+        <Reveal delay={0.45}>
+          <Link to="/catalogue" className="btn btn-dark">Commander la boîte</Link>
+        </Reveal>
       </div>
-      <Reveal className="choux-demo">
-        <ChouxBox fillings={CHOUX} selected={selected} onSelect={setSelected} />
-        <ChouCut key={selected} filling={chosen} open />
-      </Reveal>
+      <ParallaxImage className="choux-photo-frame" src={heroPhotos.choux} alt="Boîte de 6 choux à la crème, ouverte" amount={8} />
     </section>
   );
 }
