@@ -59,7 +59,7 @@ export default function ProductModal({ product, onClose, onAdd }) {
         <div className="modal-grid">
           <div className="modal-stage">
             {product.category === 'CHOUX'
-              ? <ChouxStage layers={product.layers} />
+              ? <ChouxStage layers={product.layers} photo={photo} name={product.name} />
               : <TiramisuStage layers={product.layers} />}
           </div>
 
@@ -67,7 +67,7 @@ export default function ProductModal({ product, onClose, onAdd }) {
             <span className="eyebrow">{labels[product.category]} · {labels[product.format]}</span>
             <h2>{productTitle(product.name)}</h2>
             <p className="modal-desc">{product.description}</p>
-            {photo && (
+            {photo && product.category !== 'CHOUX' && (
               <figure className="modal-photo">
                 <img src={photo} alt={`${product.name}, photo de l’atelier`} />
                 <figcaption>Photo de l’atelier</figcaption>
@@ -168,8 +168,9 @@ function TiramisuStage({ layers }) {
 }
 
 // --------------------------------------------------------------------- Choux
-function ChouxStage({ layers }) {
+function ChouxStage({ layers, photo, name }) {
   const fillings = layers?.fillings || [];
+  if (photo) return <ChouxPhoto layers={layers} photo={photo} name={name} />;
   const choux = expandChoux(fillings);
   const [selected, setSelected] = useState(0);
   const chosen = choux[selected];
@@ -194,6 +195,34 @@ function ChouxStage({ layers }) {
           </motion.div>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Boîte de choux avec sa photo : la photo, puis les trois parfums.
+function ChouxPhoto({ layers, photo, name }) {
+  const fillings = layers?.fillings || [];
+  return (
+    <div className="choux-stage">
+      <motion.img
+        className="choux-photo"
+        src={photo}
+        alt={name}
+        initial={{ opacity: 0, scale: 1.04 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1.1, ease: ease.out }}
+      />
+      <ul className="choux-flavours">
+        {fillings.map((f) => (
+          <li key={f.label}>
+            <span className="choux-dot" style={{ background: f.color }} />
+            <span>
+              <strong>{f.label}</strong>
+              {f.detail && <small>{f.detail}</small>}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

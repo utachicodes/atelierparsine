@@ -422,15 +422,16 @@ span.split { display: inline; }
 /* Deux photos */
 .duo { padding: clamp(100px, 14vw, 180px) var(--gutter) 60px; }
 .duo-head { max-width: 900px; margin-bottom: 70px; }
-.duo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 60px); }
+.duo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px); }
 .duo-card { display: block; }
 .duo-card .pimg { aspect-ratio: 4 / 3; border-radius: var(--radius); }
 .duo-card .pimg img { transition: filter 0.8s var(--ease); }
 .duo-card:hover .pimg img { filter: saturate(1.1) brightness(1.03); }
-.duo-card--offset { margin-top: 120px; }
+.duo-card--offset { margin-top: 90px; }
 .duo-caption { display: grid; grid-template-columns: auto 1fr; column-gap: 20px; padding-top: 20px; align-items: baseline; }
 .duo-caption span { font-size: 0.72rem; color: var(--faint); letter-spacing: 0.1em; grid-row: span 2; }
-.duo-caption strong { font-family: var(--serif); font-size: 2.2rem; font-weight: 400; line-height: 1; }
+.duo-caption strong { font-family: var(--serif); font-size: clamp(1.6rem, 2.2vw, 2rem); font-weight: 400; line-height: 1.05; }
+.duo-caption .duo-price { grid-column: 2; margin-top: 6px; color: var(--wine); letter-spacing: 0.02em; }
 .duo-caption small { color: var(--muted); }
 
 /* Teaser atelier */
@@ -457,7 +458,15 @@ span.split { display: inline; }
 .choux-caption { margin-top: 36px; display: grid; gap: 6px; padding-left: 18px; border-left: 1px solid var(--wine); }
 .choux-caption strong { font-family: var(--serif); font-size: 1.7rem; font-weight: 500; line-height: 1.1; }
 .choux-caption small { color: var(--muted); }
-.choux-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+.choux-photo-frame { aspect-ratio: 4 / 5; border-radius: var(--radius); max-height: 760px; }
+.choux-photo-frame img { object-position: 50% 62%; }
+.choux-flavours { list-style: none; margin: 32px 0 36px; padding: 0; display: grid; gap: 18px; }
+.choux-flavours li { display: grid; grid-template-columns: 14px 1fr; gap: 14px; align-items: start; }
+.choux-flavours strong { display: block; font-family: var(--serif); font-size: 1.35rem; font-weight: 500; line-height: 1.15; }
+.choux-flavours small { display: block; color: var(--muted); margin-top: 3px; }
+.choux-dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 7px; box-shadow: inset 0 0 0 1px rgba(63, 15, 23, 0.2); }
+.choux-photo { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 60%; border-radius: 18px; max-height: 50vh; }
+.choux-stage .choux-flavours { margin: 26px 0 0; }
 
 /* ======================================================== Tiramisu (SVG) */
 .tub { position: relative; width: 100%; }
@@ -918,6 +927,7 @@ span.split { display: inline; }
   .stack-label strong { font-size: 0.82rem; }
   .stack-label small { display: none; }
   .duo-grid { grid-template-columns: 1fr; }
+  .choux-section .choux-photo-frame { order: -1; }
   .duo-card--offset { margin-top: 0; }
   .choux-demo { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; gap: 26px; }
