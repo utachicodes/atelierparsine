@@ -77,7 +77,7 @@ AdjaProject/
 │   ├── vercel.json
 │   ├── prisma/
 │   │   ├── schema.prisma       # Modèles PostgreSQL
-│   │   ├── seed.js             # Produits + comptes démo
+│   │   ├── seed.js             # Produits + compte démo
 │   │   └── migrations/         # SQL PostgreSQL
 │   ├── src/                    # app, index, prisma, middleware, routes, utils
 │   └── .env.example
@@ -93,12 +93,11 @@ AdjaProject/
 - **Base Neon** : projet `atelierparsine`, base `neondb`, région `aws-us-west-2`.
 - **API** : https://atelierparsine-api.vercel.app
 - **Front** : https://atelierparsine.utachi.website
-- **Comptes de démonstration** (affichés sur la page de connexion) :
+- **Compte de démonstration** (affiché sur la page de connexion) :
 
 | Rôle | Email | Mot de passe |
 |---|---|---|
 | Cliente | `client@atelierparsine.fr` | `Client123!` |
-| Admin | `admin@atelierparsine.fr` | `Admin123!` |
 
 ---
 
@@ -108,12 +107,11 @@ AdjaProject/
 2. Connexion avec le compte client.
 3. Catalogue → filtrer « Tiramisu » puis « Pot 380 ml ».
 4. Ouvrir le Tiramisu Oreo 380 ml → les couches se séparent : 3 boudoirs, chocolat, Oreo, chantilly, 3 boudoirs, chantilly, Oreo entier. Cliquer « Réassembler », « Éclater », survoler une couche, « Rejouer ».
-5. Ouvrir le Choco Crunch 200 ml → badge **Rupture de stock** (stock 0). Le réapprovisionner depuis l'admin pour montrer la bascule.
+5. Ouvrir le Choco Crunch 200 ml → badge **Rupture de stock** (stock 0).
 6. Boîte de choux → cliquer sur les 6 choux pour voir les 3 garnitures.
 7. Ajouter au panier → `/panier` → quantités → « Passer commande » → transaction Prisma + stock décrémenté.
 8. « Mes commandes » → statut de la commande.
-9. Se connecter en admin → `/admin` → stocks, rupture, statuts.
-10. **Bonus** : `/forgot-password` → `client@atelierparsine.fr` → lien affiché → nouveau mot de passe → reconnexion.
+9. **Bonus** : `/forgot-password` → `client@atelierparsine.fr` → lien affiché → nouveau mot de passe → reconnexion.
 
 ---
 

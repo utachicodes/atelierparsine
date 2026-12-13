@@ -220,7 +220,7 @@ Le builder. On choisit un parfum et un format ; le produit correspondant (`tiram
 - Récapitulatif → ajout au panier réel (ou connexion si besoin).
 
 ### `pages/Login.jsx`, `Register.jsx`
-Login affiche les deux comptes de démonstration : un clic remplit le formulaire puis connecte (`client@atelierparsine.fr` / `Client123!`, `admin@atelierparsine.fr` / `Admin123!`).
+Login affiche le compte de démonstration : un clic remplit le formulaire puis connecte (`client@atelierparsine.fr` / `Client123!`).
 Formulaires contrôlés (`value` + `onChange`). `handleSubmit` appelle le contexte, puis `navigate`. Les erreurs API sont affichées via `errorMessage(err)` qui lit `err.response.data.error`.
 
 ### `pages/ForgotPassword.jsx` et `ResetPassword.jsx` (bonus)

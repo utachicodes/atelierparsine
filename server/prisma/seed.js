@@ -164,20 +164,19 @@ const products = [
 ];
 
 async function main() {
-  // Comptes de démonstration (écrasés à chaque seed pour rester prévisibles).
-  const adminHash = await hashPassword('Admin123!');
+  // Compte de démonstration client (écrasé à chaque seed pour rester prévisible).
   const clientHash = await hashPassword('Client123!');
-
-  for (const [email, name, role, passwordHash] of [
-    ['admin@atelierparsine.fr', 'Administratrice AtelierParsine', 'ADMIN', adminHash],
-    ['client@atelierparsine.fr', 'Cliente démo', 'CLIENT', clientHash],
-  ]) {
-    await prisma.user.upsert({
-      where: { email },
-      update: { name, role, passwordHash },
-      create: { email, name, role, passwordHash, cart: { create: {} } },
-    });
-  }
+  await prisma.user.upsert({
+    where: { email: 'client@atelierparsine.fr' },
+    update: { name: 'Cliente démo', role: 'CLIENT', passwordHash: clientHash },
+    create: {
+      email: 'client@atelierparsine.fr',
+      name: 'Cliente démo',
+      role: 'CLIENT',
+      passwordHash: clientHash,
+      cart: { create: {} },
+    },
+  });
 
   // Upsert = "insère ou mets à jour" : on peut relancer `npm run seed` sans doublons.
   // Photos de l'atelier fournies avec le site (modifiables ensuite depuis l'admin).
@@ -199,7 +198,7 @@ async function main() {
     });
   }
 
-  console.log(`✅ Seed terminé : ${products.length} produits et 2 comptes de démonstration.`);
+  console.log(`✅ Seed terminé : ${products.length} produits et 1 compte de démonstration.`);
 }
 
 main()
