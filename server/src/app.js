@@ -15,8 +15,14 @@ export const app = express();
 
 // Sécurité de base : en-têtes HTTP protecteurs + origines autorisées.
 app.use(helmet());
+const allowedOrigins = [
+  'https://atelierparsine-web.vercel.app',
+  'http://localhost:5173',
+  ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : []),
+];
+
 app.use(cors({
-  origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(','),
+  origin: allowedOrigins,
 }));
 // Les photos envoyées depuis l'admin dépassent 1 Mo : limite plus large sur cette seule route.
 app.use('/api/admin/products/:id/image', express.json({ limit: '6mb' }));

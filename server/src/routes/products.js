@@ -18,8 +18,14 @@ productsRouter.get('/', async (req, res, next) => {
     const { category, format, search } = req.query;
     const where = { archived: false };
 
-    if (category) where.category = category;
-    if (format) where.format = format;
+    const validCategories = ['TIRAMISU', 'CHOUX'];
+    const validFormats = ['POT_200ML', 'POT_380ML', 'BOX_6'];
+    if (typeof category === 'string' && validCategories.includes(category)) {
+      where.category = category;
+    }
+    if (typeof format === 'string' && validFormats.includes(format)) {
+      where.format = format;
+    }
     if (search) where.name = { contains: String(search) };
 
     const products = await prisma.product.findMany({
